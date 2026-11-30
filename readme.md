@@ -21,15 +21,7 @@
 * `~/.config/nvim/templates/cp.cpp`: Template path referenced by `competitest.nvim` for C++ problems.
 * `~/.config/ghostty/config.ghostty`: Terminal configuration file for Ghostty keybindings and appearance.
 
-### 2. Core Keymaps Summary  (it always edit check keybind first  it correct or not  )
-
-* **File & Window:** `<leader>w` (save), `<leader>q` (quit window), `<leader>Q` (quit all `!`), `<Esc>` (clear search highlight), `<C-h/j/k/l>` (navigate splits), `<leader>as` (toggle auto-save).
-* **Line/Selection Manipulation (Normal, Visual, Insert where configured):** `<A-Up>` / `<A-Down>` (move), `<C-S-Up>` / `<C-S-Down>` (duplicate).
-* **Clipboard (Normal, Visual, Insert where configured):** `<C-S-c>` (copy), `<C-S-x>` (cut), `<C-S-v>` (paste).
-* **Undo / Redo:** `<C-z>` (undo), `<C-y>` (redo — note `blink.cmp` disables its default `<C-y>` mapping so redo works).
-* **LSP (`LspAttach`):** `gd` (definition), `K` (hover), `<leader>rn` (rename), `<leader>ca` (code action), `[d` / `]d` (previous/next diagnostic).
-* **Debugging (`nvim-dap`):** `<F5>` (start/continue), `<F10>` (step over), `<F11>` (step into), `<F12>` (step out), `<leader>db` (toggle breakpoint), `<leader>du` (toggle `dapui`).
-* **Navigation, Execution & Competitive Programming:** `<leader>ff` / `<leader>fg` / `<leader>fb` / `<leader>fh` / `<leader>fr` (Telescope), `<leader>e` / `<leader>o` (Neo-tree), `<leader>r` (Code Runner), `<leader>cr` / `<leader>cR` / `<leader>cs` / `<leader>ca` / `<leader>ce` / `<leader>cd` / `<leader>cp` / `<leader>cc` / `<leader>ct` (CompetiTest), `<leader>tt` / `<leader>tT` (themes).
+### 2. Core Keymaps Summary  (it always edit check filles   it alot and it can conflict if you not prepare it good   )
 
 ---
 
@@ -61,7 +53,7 @@ sudo dnf install -y \
   libunwind-devel
 ```
 
-> **Note:** If `dotnet-sdk-10.0` is unavailable on your Fedora release, use:
+> **Note:** If `dotnet-sdk-10.0` is unavailable on your Fedora old  release, use:
 > ```bash
 > sudo dnf install -y dotnet-sdk-9.0  # or dotnet-sdk-8.0
 > ```
@@ -82,8 +74,7 @@ To update later:
 dotnet tool update --global roslyn-language-server
 ```
 
-The Neovim config stops the Roslyn client after its last attached C# buffer closes and sets the daemon keepalive to `0`, so the background daemon exits instead of remaining idle. Reopening a C# file starts the server again, which can take longer than reusing a persistent daemon.
-
+The Neovim config stops the Roslyn client  and Microsoft.CodeAnalysis.LanguageServer  process after neovim exit  (this fix ,other lsp not face this problem )
 ---
 
 ## 3. Install `netcoredbg` Debugger & Lua Tooling
