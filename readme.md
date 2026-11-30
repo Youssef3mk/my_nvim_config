@@ -33,7 +33,7 @@
 
 ---
 
-## What to Change Before Publishing / Using on Another Machine
+## etc
 
 1. **Hardcoded Paths & Environment Assumptions:**
    * In `lua/plugin/basic.lua`, `roslyn` expects `~/.dotnet/tools/roslyn-language-server` (installed globally via `dotnet tool install --global roslyn-language-server` and added to `PATH`).
