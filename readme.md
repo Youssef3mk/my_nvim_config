@@ -44,8 +44,6 @@
    * **Debuggers (`nvim-dap`):** `gdb` (C/C++/Rust) and `netcoredbg` (C#) must be available in `PATH`.
    * **Telescope (`live_grep` / `find_files`):** `ripgrep` (`rg`) and `fd-find` (`fd`) improve search performance and reliability.
    * **Keybind Conflicts:** `<C-S-...>` and `<A-...>` shortcuts depend on your desktop environment and terminal emulator (`Ghostty`) passing them through without intercepting them.
-3. **Repository Hygiene for GitHub:**
-   * Ensure runtime/generated directories such as `.competitest/`, `target/`, `bin/`, `obj/`, and local cache/state files are ignored via `.gitignore` if committing inside a project or dotfiles repo.
 
 ---
 
