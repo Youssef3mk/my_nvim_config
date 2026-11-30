@@ -5,8 +5,47 @@
 * **LSP:** Lua, Rust, C, C++, C#
 * **Debug:** C, C++, Rust, C#
 * **Formatter:** Lua, Rust, C, C++, C#
-* **Themes Layer:** `/home/youssef/.config/nvim/lua/theme_switcher.lua` — install external themes in `basic.lua` and configure them in `theme_switcher.lua`
+* **Themes Layer:** `~/.config/nvim/lua/theme_switcher.lua` — install external themes in `lua/plugin/basic.lua` and configure them in `lua/theme_switcher.lua`
 * **Search:** Telescope (`ripgrep`, `fd-find`)
+
+---
+
+## Configuration Catalog
+
+### 1. Directory & File Structure
+
+* `init.lua`: Leader keys (`<Space>`), general editor options, Normal/Visual/Insert keymaps, undo/redo (`<C-z>` / `<C-y>`), auto-save toggle (`<leader>as`), `LspAttach` keymaps, and bootstrap/setup for `lazy.nvim` and `theme_switcher`.
+* `lua/plugin/basic.lua`: Plugin declarations and configurations managed by `lazy.nvim` (`onedark.nvim`, `cyberdream.nvim`, `mason.nvim`, `conform.nvim`, `nvim-lspconfig`, `roslyn.nvim`, `nvim-dap` + `nvim-dap-ui` + `nvim-nio`, `telescope.nvim`, `neo-tree.nvim`, `blink.cmp`, `nvim-treesitter`, `code_runner.nvim`, `competitest.nvim`).
+* `lua/theme_switcher.lua`: Custom module providing `:ThemeNext`, `:ThemeSelect`, `<leader>tt`, and `<leader>tT` to cycle or select between configured colorscheme modes.
+* `~/.config/clangd/config.yaml`: Auto-generated on first `nvim-lspconfig` setup if missing, adding `-std=c++23`, `-Wall`, and `-Wextra` for `clangd`.
+* `~/.config/nvim/templates/cp.cpp`: Template path referenced by `competitest.nvim` for C++ problems.
+* `~/.config/ghostty/config.ghostty`: Terminal configuration file for Ghostty keybindings and appearance.
+
+### 2. Core Keymaps Summary
+
+* **File & Window:** `<leader>w` (save), `<leader>q` (quit window), `<leader>Q` (quit all `!`), `<Esc>` (clear search highlight), `<C-h/j/k/l>` (navigate splits), `<leader>as` (toggle auto-save).
+* **Line/Selection Manipulation (Normal, Visual, Insert where configured):** `<A-Up>` / `<A-Down>` (move), `<C-S-Up>` / `<C-S-Down>` (duplicate).
+* **Clipboard (Normal, Visual, Insert where configured):** `<C-S-c>` (copy), `<C-S-x>` (cut), `<C-S-v>` (paste).
+* **Undo / Redo:** `<C-z>` (undo), `<C-y>` (redo — note `blink.cmp` disables its default `<C-y>` mapping so redo works).
+* **LSP (`LspAttach`):** `gd` (definition), `K` (hover), `<leader>rn` (rename), `<leader>ca` (code action), `[d` / `]d` (previous/next diagnostic).
+* **Debugging (`nvim-dap`):** `<F5>` (start/continue), `<F10>` (step over), `<F11>` (step into), `<F12>` (step out), `<leader>db` (toggle breakpoint), `<leader>du` (toggle `dapui`).
+* **Navigation, Execution & Competitive Programming:** `<leader>ff` / `<leader>fg` / `<leader>fb` / `<leader>fh` / `<leader>fr` (Telescope), `<leader>e` / `<leader>o` (Neo-tree), `<leader>r` (Code Runner), `<leader>cr` / `<leader>cR` / `<leader>cs` / `<leader>ca` / `<leader>ce` / `<leader>cd` / `<leader>cp` / `<leader>cc` / `<leader>ct` (CompetiTest), `<leader>tt` / `<leader>tT` (themes).
+
+---
+
+## What to Change Before Publishing / Using on Another Machine
+
+1. **Hardcoded Paths & Environment Assumptions:**
+   * In `lua/plugin/basic.lua`, `roslyn` expects `~/.dotnet/tools/roslyn-language-server` (installed globally via `dotnet tool install --global roslyn-language-server` and added to `PATH`).
+   * In `lua/plugin/basic.lua`, `competitest.nvim` points `template_file.cpp` to `~/.config/nvim/templates/cp.cpp` — create this template file or update the path if you do not use a custom C++ competitive template.
+   * In `init.lua`, `TERMINAL` and `terminal_emulator` are set to `"ghostty"`; change this if you use a different terminal emulator.
+2. **System & External Tools Required by Config:**
+   * **Formatters (`conform.nvim`):** `stylua` (Lua), `clang-format` / `clang-tools-extra` (C/C++), `rustfmt` (Rust), and `csharpier` (C#, if used) must be installed in `PATH` or via Mason/dotnet tools.
+   * **Debuggers (`nvim-dap`):** `gdb` (C/C++/Rust) and `netcoredbg` (C#) must be available in `PATH`.
+   * **Telescope (`live_grep` / `find_files`):** `ripgrep` (`rg`) and `fd-find` (`fd`) improve search performance and reliability.
+   * **Keybind Conflicts:** `<C-S-...>` and `<A-...>` shortcuts depend on your desktop environment and terminal emulator (`Ghostty`) passing them through without intercepting them.
+3. **Repository Hygiene for GitHub:**
+   * Ensure runtime/generated directories such as `.competitest/`, `target/`, `bin/`, `obj/`, and local cache/state files are ignored via `.gitignore` if committing inside a project or dotfiles repo.
 
 ---
 
