@@ -70,12 +70,10 @@ map("v", ">", ">gv", { desc = "Indent right" })
 -- Insert visual normal  Mode: Move, Duplicate, Copy, Cut & Paste
 -- ============================================================================
 --
--- -------------------Duplicate
-map("i", "<C-S-Up>", "<Cmd>t-1<CR>", { desc = "Duplicate line up in Insert mode" })
+-- -------------------Duplicate   insert mode removed it make errors
 map("x", "<C-S-Up>", ":t'<-1<CR>gv", { desc = "Duplicate selection up" })
 map("n", "<C-S-Up>", "<cmd>t-1<CR>", { desc = "Duplicate line up" })
 map("n", "<C-S-Down>", "<cmd>t.<CR>", { desc = "Duplicate line down" })
-map("i", "<C-S-Down>", "<Cmd>t.<CR>", { desc = "Duplicate line down in Insert mode" })
 map("x", "<C-S-Down>", ":t'><CR>gv", { desc = "Duplicate selection down" })
 
 ---------------copy paste cut
@@ -94,10 +92,7 @@ map("n", "<C-S-v>", '"+p', { desc = "Paste from clipboard" })
 map("x", "<C-S-v>", '"+p', { desc = "Paste over selection from clipboard" })
 map("i", "<C-S-v>", "<C-r>+", { desc = "Paste from clipboard in Insert mode" })
 
--------------------------- move
-
-map("i", "<A-Down>", "<Cmd>m .+1<CR>==", { desc = "Move line down in Insert mode" })
-map("i", "<A-Up>", "<Cmd>m .-2<CR>==", { desc = "Move line up in Insert mode" })
+-------------------------- move  insert mode removed make erros
 
 map("n", "<A-Down>", "<cmd>m .+1<CR>==", { desc = "Move line down normal mode " })
 map("n", "<A-Up>", "<cmd>m .-2<CR>==", { desc = "Move line up normal mode" })
