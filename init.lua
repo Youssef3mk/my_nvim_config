@@ -115,7 +115,58 @@ map("v", "<C-z>", "<Esc>u", { desc = "Undo" })
 map("n", "<C-y>", "<C-r>", { desc = "Redo" })
 map("i", "<C-y>", "<C-o><C-r>", { desc = "Redo" })
 map("v", "<C-y>", "<Esc><C-r>", { desc = "Redo" })
+-- Copy full file path
+vim.keymap.set("n", "<leader>np", function()
+	local path = vim.fn.expand("%:p")
+	vim.fn.setreg("+", path)
+	vim.notify("Copied: " .. path)
+end, { desc = "Copy full file path" })
 
+-- ============================================================================
+-- Open Hovered Neo-tree File (or Current Buffer File) in New Ghostty Window
+-- ============================================================================
+local function get_target_file_for_ghostty()
+	if vim.bo.filetype == "neo-tree" then
+		local ok, manager = pcall(require, "neo-tree.sources.manager")
+		if ok then
+			local source_name = vim.b.neo_tree_source or "filesystem"
+			local state = manager.get_state(source_name)
+			local node = state and state.tree and state.tree:get_node()
+			if node then
+				if node.type == "file" then
+					return node:get_id(), 1
+				elseif node.type == "directory" then
+					vim.notify(
+"Select File not Folder ",
+						vim.log.levels.WARN
+					)
+					return nil, nil
+				end
+			end
+		end
+	end
+
+	local file = vim.fn.expand("%:p")
+	local line = vim.fn.line(".")
+	return file, line
+end
+
+local function ghostty_open_selected_or_current()
+	local file, line = get_target_file_for_ghostty()
+	if not file or file == "" then
+	vim.notify(" error in open file ", vim.log.levels.WARN)
+	return
+	end
+
+	local dir = vim.fn.fnamemodify(file, ":h")
+	local nvim_cmd = string.format("nvim +%d %s", line or 1, vim.fn.shellescape(file))
+
+	vim.fn.jobstart({ "ghostty", "--working-directory=" .. dir, "-e", "sh", "-lc", nvim_cmd }, { detach = true })
+end
+
+map("n", "<leader>og", ghostty_open_selected_or_current, {
+	desc = "Open selected Neo-tree file or current file in new Ghostty window",
+})
 -- ============================================================================
 -- Auto Save Toggle (<leader>as)
 -- ============================================================================
@@ -163,7 +214,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
 })
 
 -- ============================================================================
--- 4. Plugins Setup (lazy.nvim)
+-- 4. Plugins Setup (lazy.nvim) and theme layer
 -- ============================================================================
 require("lazy").setup(require("plugin.basic"))
 require("theme_switcher").setup({
