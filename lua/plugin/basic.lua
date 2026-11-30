@@ -1,0 +1,497 @@
+return {
+	{
+		"navarasu/onedark.nvim",
+		lazy = true,
+		priority = 1000,
+	},
+	{
+		"scottmckendry/cyberdream.nvim",
+		lazy = true,
+		priority = 1000,
+	},
+	{ "williamboman/mason.nvim", opts = {} },
+	{
+		"stevearc/conform.nvim",
+		event = { "BufWritePre" },
+		cmd = { "ConformInfo" },
+		opts = {
+			formatters_by_ft = {
+				lua = { "stylua" },
+				cpp = { "clang_format" },
+				c = { "clang_format" },
+				rust = { "rustfmt" },
+				cs = { "csharpier" },
+			},
+			format_on_save = {
+				timeout_ms = 1000,
+				lsp_format = "fallback",
+			},
+		},
+	},
+	{
+		"neovim/nvim-lspconfig",
+		config = function()
+			local clangd_config_dir = vim.fn.expand("~/.config/clangd")
+			local clangd_config_file = clangd_config_dir .. "/config.yaml"
+
+			if vim.fn.filereadable(clangd_config_file) == 0 then
+				vim.fn.mkdir(clangd_config_dir, "p")
+				local lines = {
+					"CompileFlags:",
+					"  Add:",
+					"    - -std=c++23",
+					"    - -Wall",
+					"    - -Wextra",
+				}
+				vim.fn.writefile(lines, clangd_config_file)
+			end
+
+			vim.lsp.config("clangd", {
+				cmd = { "clangd", "--background-index" },
+			})
+			vim.lsp.enable("clangd")
+			vim.lsp.config("rust_analyzer", {})
+			vim.lsp.enable("rust_analyzer")
+			vim.lsp.config("lua_ls", {
+				settings = {
+					Lua = {
+						runtime = {
+							version = "LuaJIT",
+						},
+						diagnostics = {
+							globals = { "vim" },
+						},
+						workspace = {
+							library = vim.api.nvim_get_runtime_file("", true),
+							checkThirdParty = false,
+						},
+						telemetry = {
+							enable = false,
+						},
+					},
+				},
+			})
+			vim.lsp.enable("lua_ls")
+		end,
+	},
+	{
+		"seblyng/roslyn.nvim",
+		ft = { "cs" },
+		---@module 'roslyn.config'
+		---@type RoslynNvimConfig
+		opts = {
+			filewatching = "auto",
+			broad_search = true,
+			lock_target = false,
+		},
+		config = function(_, opts)
+			require("roslyn").setup(opts)
+
+			vim.lsp.config("roslyn", {
+				cmd = {
+					vim.fn.expand("~/.dotnet/tools/roslyn-language-server"),
+					"--stdio",
+					"--daemon-mode",
+				},
+				settings = {
+					["csharp|background_analysis"] = {
+						dotnet_analyzer_diagnostics_scope = "openFiles",
+						dotnet_compiler_diagnostics_scope = "openFiles",
+					},
+					["csharp|completion"] = {
+						dotnet_show_completion_items_from_unimported_namespaces = true,
+						dotnet_show_name_completion_suggestions = true,
+					},
+					["csharp|formatting"] = {
+						dotnet_organize_imports_on_format = true,
+					},
+					["csharp|inlay_hints"] = {
+						csharp_enable_inlay_hints_for_implicit_object_creation = true,
+						csharp_enable_inlay_hints_for_implicit_variable_types = true,
+						csharp_enable_inlay_hints_for_lambda_parameter_types = true,
+						csharp_enable_inlay_hints_for_types = true,
+						dotnet_enable_inlay_hints_for_parameters = true,
+						dotnet_suppress_inlay_hints_for_parameters_that_differ_only_by_suffix = true,
+						dotnet_suppress_inlay_hints_for_parameters_that_match_argument_name = true,
+					},
+					["csharp|code_lens"] = {
+						dotnet_enable_references_code_lens = true,
+						dotnet_enable_tests_code_lens = true,
+					},
+				},
+			})
+		end,
+	},
+	{
+		"mfussenegger/nvim-dap",
+		dependencies = {
+			"rcarriga/nvim-dap-ui",
+			"nvim-neotest/nvim-nio",
+		},
+		keys = {
+			{
+				"<F5>",
+				function()
+					require("dap").continue()
+				end,
+				desc = "Debug: Start/Continue",
+			},
+			{
+				"<F10>",
+				function()
+					require("dap").step_over()
+				end,
+				desc = "Debug: Step Over",
+			},
+			{
+				"<F11>",
+				function()
+					require("dap").step_into()
+				end,
+				desc = "Debug: Step Into",
+			},
+			{
+				"<F12>",
+				function()
+					require("dap").step_out()
+				end,
+				desc = "Debug: Step Out",
+			},
+			{
+				"<leader>db",
+				function()
+					require("dap").toggle_breakpoint()
+				end,
+				desc = "Debug: Toggle Breakpoint",
+			},
+			{
+				"<leader>du",
+				function()
+					require("dapui").toggle()
+				end,
+				desc = "Debug: Toggle UI",
+			},
+		},
+		config = function()
+			local dap = require("dap")
+			local dapui = require("dapui")
+
+			dapui.setup()
+
+			dap.listeners.after.event_initialized["dapui_config"] = function()
+				dapui.open()
+			end
+			dap.listeners.before.event_terminated["dapui_config"] = function()
+				dapui.close()
+			end
+			dap.listeners.before.event_exited["dapui_config"] = function()
+				dapui.close()
+			end
+
+			local function run_build_cmd(cmd, cwd)
+				vim.notify("Building before debug...", vim.log.levels.INFO)
+				local output = vim.fn.system(string.format("cd %s && %s", vim.fn.shellescape(cwd), cmd))
+				if vim.v.shell_error ~= 0 then
+					vim.notify("Build failed:\n" .. output, vim.log.levels.ERROR)
+					return false
+				end
+				return true
+			end
+
+			dap.adapters.gdb = {
+				type = "executable",
+				command = "gdb",
+				args = { "--interpreter=dap", "--eval-command", "set print pretty on" },
+			}
+
+			dap.adapters.coreclr = {
+				type = "executable",
+				command = "netcoredbg",
+				args = { "--interpreter=vscode" },
+			}
+
+			dap.configurations.cpp = {
+				{
+					name = "Build & Launch file (GDB)",
+					type = "gdb",
+					request = "launch",
+					program = function()
+						local dir = vim.fn.expand("%:p:h")
+						local file = vim.fn.expand("%:p")
+						local out = vim.fn.expand("%:p:r")
+						local compiler = vim.bo.filetype == "c" and "gcc -std=c17" or "g++ -std=c++23"
+						local cmd = string.format(
+							"%s -O0 -g -Wall -Wextra %s -o %s",
+							compiler,
+							vim.fn.shellescape(file),
+							vim.fn.shellescape(out)
+						)
+
+						if not run_build_cmd(cmd, dir) then
+							return dap.ABORT
+						end
+						return out
+					end,
+					cwd = "${workspaceFolder}",
+					stopAtBeginningOfMainSubprogram = false,
+				},
+			}
+			dap.configurations.c = dap.configurations.cpp
+
+			dap.configurations.rust = {
+				{
+					name = "Cargo Build & Launch (GDB)",
+					type = "gdb",
+					request = "launch",
+					program = function()
+						local root = vim.fs.root(0, { "Cargo.toml" }) or vim.fn.getcwd()
+						if not run_build_cmd("cargo build", root) then
+							return dap.ABORT
+						end
+
+						local cargo_toml = root .. "/Cargo.toml"
+						local pkg_name = nil
+						if vim.fn.filereadable(cargo_toml) == 1 then
+							for _, line in ipairs(vim.fn.readfile(cargo_toml)) do
+								local name = line:match('^%s*name%s*=%s*"([^"]+)"')
+								if name then
+									pkg_name = name:gsub("-", "_")
+									break
+								end
+							end
+						end
+
+						if pkg_name then
+							local candidate = root .. "/target/debug/" .. pkg_name
+							if vim.fn.executable(candidate) == 1 then
+								return candidate
+							end
+						end
+
+						local matches = vim.fn.glob(root .. "/target/debug/*", false, true)
+						for _, path in ipairs(matches) do
+							if vim.fn.isdirectory(path) == 0 and vim.fn.executable(path) == 1 then
+								return path
+							end
+						end
+
+						return vim.fn.input("Path to Rust executable: ", root .. "/target/debug/", "file")
+					end,
+					cwd = function()
+						return vim.fs.root(0, { "Cargo.toml" }) or "${workspaceFolder}"
+					end,
+					stopAtBeginningOfMainSubprogram = false,
+				},
+			}
+
+			dap.configurations.cs = {
+				{
+					name = "Dotnet Build & Launch (netcoredbg)",
+					type = "coreclr",
+					request = "launch",
+					program = function()
+						local file_dir = vim.fn.expand("%:p:h")
+						local marker = vim.fs.find(function(name, path)
+							if name:match("%.sln$") or name:match("%.csproj$") then
+								return true
+							end
+							return false
+						end, { upward = true, path = file_dir, type = "file" })[1]
+
+						local root = marker and vim.fs.dirname(marker) or vim.fn.getcwd()
+						local csproj_path = marker and marker:match("%.csproj$") and marker or nil
+
+						if not csproj_path then
+							local found = vim.fn.glob(root .. "/**/*.csproj", false, true)
+							if #found > 0 then
+								csproj_path = found[1]
+							end
+						end
+
+						if not csproj_path then
+							vim.notify("No .csproj or .sln found starting from: " .. file_dir, vim.log.levels.ERROR)
+							return dap.ABORT
+						end
+
+						local build_cmd = "dotnet build " .. vim.fn.shellescape(csproj_path)
+						if not run_build_cmd(build_cmd, root) then
+							return dap.ABORT
+						end
+
+						local proj_name = vim.fn.fnamemodify(csproj_path, ":t:r")
+						local proj_dir = vim.fs.dirname(csproj_path)
+						local dlls = vim.fn.glob(proj_dir .. "/bin/Debug/**/" .. proj_name .. ".dll", false, true)
+						if #dlls > 0 then
+							return dlls[1]
+						end
+
+						local any_dlls = vim.fn.glob(proj_dir .. "/bin/Debug/**/*.dll", false, true)
+						if #any_dlls > 0 then
+							return any_dlls[1]
+						end
+
+						return vim.fn.input("Path to .dll: ", proj_dir .. "/bin/Debug/", "file")
+					end,
+					cwd = function()
+						local file_dir = vim.fn.expand("%:p:h")
+						local marker = vim.fs.find(function(name)
+							return name:match("%.sln$") or name:match("%.csproj$")
+						end, { upward = true, path = file_dir, type = "file" })[1]
+						return marker and vim.fs.dirname(marker) or vim.fn.getcwd()
+					end,
+				},
+			}
+		end,
+	},
+	{
+		"nvim-telescope/telescope.nvim",
+		dependencies = {
+			"nvim-lua/plenary.nvim",
+		},
+		keys = {
+			{ "<leader>ff", "<cmd>Telescope find_files<CR>", desc = "Find files" },
+			{ "<leader>fg", "<cmd>Telescope live_grep<CR>", desc = "Search text in project" },
+			{ "<leader>fb", "<cmd>Telescope buffers<CR>", desc = "Open buffers" },
+			{ "<leader>fh", "<cmd>Telescope help_tags<CR>", desc = "Help tags" },
+			{ "<leader>fr", "<cmd>Telescope oldfiles<CR>", desc = "Recent files" },
+		},
+		opts = {
+			defaults = {
+				file_ignore_patterns = { "node_modules", ".git/", "target/", "bin/", "obj/" },
+			},
+		},
+	},
+	{
+		"nvim-neo-tree/neo-tree.nvim",
+		branch = "v3.x",
+		dependencies = {
+			"nvim-lua/plenary.nvim",
+			"nvim-tree/nvim-web-devicons",
+			"MunifTanjim/nui.nvim",
+		},
+		keys = {
+			{ "<leader>e", "<cmd>Neotree toggle<CR>", desc = "Toggle file explorer" },
+			{ "<leader>o", "<cmd>Neotree focus<CR>", desc = "Focus file explorer" },
+		},
+		opts = {
+			filesystem = {
+				follow_current_file = {
+					enabled = true,
+				},
+				hijack_netrw_behavior = "open_default",
+			},
+			window = {
+				width = 30,
+			},
+		},
+	},
+	{
+		"saghen/blink.cmp",
+		version = "*",
+		opts = {
+			keymap = {
+				preset = "default",
+				["<C-y>"] = false,
+				["<CR>"] = { "accept", "fallback" },
+			},
+			completion = {
+				menu = { auto_show = true },
+			},
+			sources = { default = { "lsp", "path", "snippets", "buffer" } },
+		},
+	},
+
+	{
+		"nvim-treesitter/nvim-treesitter",
+		branch = "main",
+		lazy = false,
+		build = ":TSUpdate",
+	},
+
+	{
+		"CRAG666/code_runner.nvim",
+		opts = {
+			filetype = {
+				cpp = "cd $dir && g++ -std=c++23 -O2 $fileName -o $fileNameWithoutExt && ./$fileNameWithoutExt",
+				rust = "cd $dir && cargo run --release",
+				cs = "cd $dir && dotnet run",
+			},
+		},
+		keys = {
+			{ "<leader>r", "<cmd>RunCode<CR>", desc = "Compile & Run" },
+		},
+	},
+	{
+		"xeluxee/competitest.nvim",
+		dependencies = "MunifTanjim/nui.nvim",
+		cmd = { "CompetiTest" },
+		opts = {
+			floating_border = "rounded",
+			save_current_file = true,
+			evaluate_template_modifiers = true,
+			testcases_use_single_file = true,
+			testcases_auto_detect_storage = true,
+			testcases_directory = "./.competitest",
+			received_problems_path = "$(CWD)/$(JUDGE)/$(CONTEST)/$(PROBLEM).$(FEXT)",
+			received_contests_directory = "$(CWD)/$(JUDGE)/$(CONTEST)",
+			received_contests_problems_path = "$(PROBLEM).$(FEXT)",
+			compile_command = {
+				cpp = {
+					exec = "g++",
+					args = {
+						"-std=c++23",
+						"-O2",
+						"-Wall",
+						"-Wextra",
+						"$(FNAME)",
+						"-o",
+						"$(FNOEXT)",
+					},
+				},
+			},
+			template_file = {
+				cpp = "~/.config/nvim/templates/cp.cpp",
+			},
+			run_command = {
+				cpp = { exec = "./$(FNOEXT)" },
+			},
+			runner_ui = {
+				interface = "popup",
+				mappings = {
+					run_again = "R",
+					run_all_again = "<C-r>",
+					kill_process = "K",
+					kill_all_processes = "<C-k>",
+					view_input = "i",
+					view_expected_output = "a",
+					view_stdout = "o",
+					view_stderr = "e",
+					toggle_diff = "d",
+					close = { "q", "Q" },
+				},
+			},
+			editor_ui = {
+				normal_mode_mappings = {
+					switch_window = { "<Tab>", "<C-w>w" },
+					save_and_close = "<C-s>",
+					cancel = "q",
+				},
+				insert_mode_mappings = {
+					switch_window = { "<C-w>w" },
+					save_and_close = "<C-s>",
+				},
+			},
+		},
+		keys = {
+			{ "<leader>cr", "<cmd>CompetiTest run<CR>", desc = "CompetiTest: Run all testcases" },
+			{ "<leader>cR", "<cmd>CompetiTest run_no_compile<CR>", desc = "CompetiTest: Run without compile" },
+			{ "<leader>cs", "<cmd>CompetiTest show_ui<CR>", desc = "CompetiTest: Show results UI" },
+			{ "<leader>ca", "<cmd>CompetiTest add_testcase<CR>", desc = "CompetiTest: Add testcase" },
+			{ "<leader>ce", "<cmd>CompetiTest edit_testcase<CR>", desc = "CompetiTest: Edit testcase" },
+			{ "<leader>cd", "<cmd>CompetiTest delete_testcase<CR>", desc = "CompetiTest: Delete testcase" },
+			{ "<leader>cp", "<cmd>CompetiTest receive problem<CR>", desc = "CompetiTest: Receive problem" },
+			{ "<leader>cc", "<cmd>CompetiTest receive contest<CR>", desc = "CompetiTest: Receive contest" },
+			{ "<leader>ct", "<cmd>CompetiTest receive testcases<CR>", desc = "CompetiTest: Receive testcases" },
+		},
+	},
+}
