@@ -8,7 +8,7 @@
 * **Themes Layer:** `~/.config/nvim/lua/theme_switcher.lua` — install external themes in `lua/plugin/basic.lua` and configure them in `lua/theme_switcher.lua`
 * **Search:** Telescope (`ripgrep`, `fd-find`)
 
----
+--- 
 
 ## Configuration Catalog
 
@@ -21,7 +21,7 @@
 * `~/.config/nvim/templates/cp.cpp`: Template path referenced by `competitest.nvim` for C++ problems.
 * `~/.config/ghostty/config.ghostty`: Terminal configuration file for Ghostty keybindings and appearance.
 
-### 2. Core Keymaps Summary
+### 2. Core Keymaps Summary  (it always edit check keybind first  it correct or not  )
 
 * **File & Window:** `<leader>w` (save), `<leader>q` (quit window), `<leader>Q` (quit all `!`), `<Esc>` (clear search highlight), `<C-h/j/k/l>` (navigate splits), `<leader>as` (toggle auto-save).
 * **Line/Selection Manipulation (Normal, Visual, Insert where configured):** `<A-Up>` / `<A-Down>` (move), `<C-S-Up>` / `<C-S-Down>` (duplicate).

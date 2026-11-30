@@ -30,7 +30,6 @@ local roslyn_lsp_config = {
 		},
 	},
 }
-
 return {
 	{
 		"navarasu/onedark.nvim",
@@ -118,28 +117,29 @@ return {
 		---@type RoslynNvimConfig
 		opts = {
 			filewatching = "auto",
-			broad_search = true,
+			broad_search = false,
 			lock_target = false,
 		},
 		config = function(_, opts)
 			require("roslyn").setup(opts)
 
-			local roslyn_group = vim.api.nvim_create_augroup("RoslynLifecycle", { clear = true })
-			vim.api.nvim_create_autocmd("LspDetach", {
+			local roslyn_group = vim.api.nvim_create_augroup("RoslynCleanupOnExit", { clear = true })
+			vim.api.nvim_create_autocmd("VimLeavePre", {
 				group = roslyn_group,
-				callback = function(ev)
-					local client_id = ev.data.client_id
-					local client = vim.lsp.get_client_by_id(client_id)
-					if not client or client.name ~= "roslyn" then
-						return
+				callback = function()
+					for _, client in ipairs(vim.lsp.get_clients({ name = "roslyn" })) do
+						client:stop()
 					end
 
-					vim.schedule(function()
-						local attached_client = vim.lsp.get_client_by_id(client_id)
-						if attached_client and not next(attached_client.attached_buffers) then
-							attached_client:stop()
-						end
-					end)
+					if vim.fn.has("unix") == 1 then
+						vim.fn.system({
+							"pkill",
+							"-u",
+							tostring(vim.fn.getuid()),
+							"-f",
+							"roslyn-language-server|Microsoft.CodeAnalysis.LanguageServer",
+						})
+					end
 				end,
 			})
 		end,
@@ -440,7 +440,12 @@ return {
 			},
 		},
 		keys = {
-			{ "<leader>r", "<cmd>RunCode<CR>", desc = "Compile & Run" },
+			{ "<C-r>", "<cmd>RunCode<CR>", silent = false, desc = "Run Code" },
+			{ "<leader>rft", "<cmd>RunFile tab<CR>", silent = false, desc = "Run File in Tab" },
+			{ "<A-p>", "<cmd>RunProject<CR>", silent = false, desc = "Run Project" },
+			{ "<C-k>", "<cmd>RunClose<CR>", silent = false, desc = "Close Runner" },
+			{ "<leader>crf", "<cmd>CRFiletype<CR>", silent = false, desc = "Configure Filetypes" },
+			{ "<leader>crp", "<cmd>CRProjects<CR>", silent = false, desc = "Configure Projects" },
 		},
 	},
 	{
@@ -505,15 +510,15 @@ return {
 			},
 		},
 		keys = {
-			{ "<leader>cr", "<cmd>CompetiTest run<CR>", desc = "CompetiTest: Run all testcases" },
+			{ "<leader>tr", "<cmd>CompetiTest run<CR>", desc = "CompetiTest: Run all testcases" },
 			{ "<leader>cR", "<cmd>CompetiTest run_no_compile<CR>", desc = "CompetiTest: Run without compile" },
 			{ "<leader>cs", "<cmd>CompetiTest show_ui<CR>", desc = "CompetiTest: Show results UI" },
-			{ "<leader>ca", "<cmd>CompetiTest add_testcase<CR>", desc = "CompetiTest: Add testcase" },
-			{ "<leader>ce", "<cmd>CompetiTest edit_testcase<CR>", desc = "CompetiTest: Edit testcase" },
-			{ "<leader>cd", "<cmd>CompetiTest delete_testcase<CR>", desc = "CompetiTest: Delete testcase" },
-			{ "<leader>cp", "<cmd>CompetiTest receive problem<CR>", desc = "CompetiTest: Receive problem" },
-			{ "<leader>cc", "<cmd>CompetiTest receive contest<CR>", desc = "CompetiTest: Receive contest" },
-			{ "<leader>ct", "<cmd>CompetiTest receive testcases<CR>", desc = "CompetiTest: Receive testcases" },
+			{ "<leader>at", "<cmd>CompetiTest add_testcase<CR>", desc = "CompetiTest: Add testcase" },
+			{ "<leader>et", "<cmd>CompetiTest edit_testcase<CR>", desc = "CompetiTest: Edit testcase" },
+			{ "<leader>dt", "<cmd>CompetiTest delete_testcase<CR>", desc = "CompetiTest: Delete testcase" },
+			{ "<leader>rp", "<cmd>CompetiTest receive problem<CR>", desc = "CompetiTest: Receive problem" },
+			{ "<leader>rc", "<cmd>CompetiTest receive contest<CR>", desc = "CompetiTest: Receive contest" },
+			{ "<leader>rt", "<cmd>CompetiTest receive testcases<CR>", desc = "CompetiTest: Receive testcases" },
 		},
 	},
 }

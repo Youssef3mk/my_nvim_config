@@ -52,15 +52,38 @@ vim.env.TERMINAL = "ghostty"
 vim.g.terminal_emulator = "ghostty"
 vim.api.nvim_set_var("terminal_emulator", "ghostty")
 
-vim.opt.termguicolors = true
-
 -- ============================================================================
 -- 3. General Keymaps (Normal & Visual Modes)
 -- ============================================================================
 local map = vim.keymap.set
 -- ============================================================================
--- Traditional Copy / Cut / Paste (Ctrl+Shift+C / V / X)
+-- utills
 -- ============================================================================
+map("n", "<leader>w", "<cmd>write<CR>", { desc = "Save file" })
+map("n", "<leader>q", "<cmd>quit<CR>", { desc = "Quit window" })
+map("n", "<leader>Q", "<cmd>qa!<CR>", { desc = "Quit all without saving" })
+
+map("n", "<Esc>", "<cmd>nohlsearch<CR>", { desc = "Clear search highlight" })
+map("v", "<", "<gv", { desc = "Indent left" })
+map("v", ">", ">gv", { desc = "Indent right" })
+-- ============================================================================
+-- Insert visual normal  Mode: Move, Duplicate, Copy, Cut & Paste
+-- ============================================================================
+--
+-- -------------------Duplicate
+map("i", "<C-S-Up>", "<Cmd>t-1<CR>", { desc = "Duplicate line up in Insert mode" })
+map("x", "<C-S-Up>", ":t'<-1<CR>gv", { desc = "Duplicate selection up" })
+map("n", "<C-S-Up>", "<cmd>t-1<CR>", { desc = "Duplicate line up" })
+map("n", "<C-S-Down>", "<cmd>t.<CR>", { desc = "Duplicate line down" })
+map("i", "<C-S-Down>", "<Cmd>t.<CR>", { desc = "Duplicate line down in Insert mode" })
+map("x", "<C-S-Down>", ":t'><CR>gv", { desc = "Duplicate selection down" })
+
+---------------copy paste cut
+
+map("i", "<C-S-c>", "<Cmd>let @+ = getline('.')<CR>", { desc = "Copy current line to clipboard in Insert mode" })
+map("i", "<C-S-x>", '<Esc>"+ddi', { desc = "Cut current line to clipboard and stay in Insert mode" })
+map("i", "<C-S-v>", "<C-r>+", { desc = "Paste from clipboard in Insert mode" })
+
 map("n", "<C-S-c>", '"+yy', { desc = "Copy line to clipboard" })
 map("x", "<C-S-c>", '"+y', { desc = "Copy selection to clipboard" })
 
@@ -70,43 +93,19 @@ map("x", "<C-S-x>", '"+d', { desc = "Cut selection to clipboard" })
 map("n", "<C-S-v>", '"+p', { desc = "Paste from clipboard" })
 map("x", "<C-S-v>", '"+p', { desc = "Paste over selection from clipboard" })
 map("i", "<C-S-v>", "<C-r>+", { desc = "Paste from clipboard in Insert mode" })
-map("n", "<leader>w", "<cmd>write<CR>", { desc = "Save file" })
-map("n", "<leader>q", "<cmd>quit<CR>", { desc = "Quit window" })
-map("n", "<leader>Q", "<cmd>qa!<CR>", { desc = "Quit all without saving" })
 
-map("n", "<Esc>", "<cmd>nohlsearch<CR>", { desc = "Clear search highlight" })
+-------------------------- move
 
-map("n", "<C-h>", "<C-w>h", { desc = "Move to left window" })
-map("n", "<C-j>", "<C-w>j", { desc = "Move to below window" })
-map("n", "<C-k>", "<C-w>k", { desc = "Move to above window" })
-map("n", "<C-l>", "<C-w>l", { desc = "Move to right window" })
-
-map("n", "<A-Down>", "<cmd>m .+1<CR>==", { desc = "Move line down" })
-map("n", "<A-Up>", "<cmd>m .-2<CR>==", { desc = "Move line up" })
-map("x", "<A-Down>", ":m '>+1<CR>gv=gv", { desc = "Move selection down" })
-map("x", "<A-Up>", ":m '<-2<CR>gv=gv", { desc = "Move selection up" })
-
-map("n", "<C-S-Down>", "<cmd>t.<CR>", { desc = "Duplicate line down" })
-map("n", "<C-S-Up>", "<cmd>t-1<CR>", { desc = "Duplicate line up" })
-map("x", "<C-S-Down>", ":t'><CR>gv", { desc = "Duplicate selection down" })
-map("x", "<C-S-Up>", ":t'<-1<CR>gv", { desc = "Duplicate selection up" })
-
-map("v", "<", "<gv", { desc = "Indent left" })
-map("v", ">", ">gv", { desc = "Indent right" })
--- ============================================================================
--- Insert Mode: Move, Duplicate, Copy, Cut & Paste
--- ============================================================================
 map("i", "<A-Down>", "<Cmd>m .+1<CR>==", { desc = "Move line down in Insert mode" })
 map("i", "<A-Up>", "<Cmd>m .-2<CR>==", { desc = "Move line up in Insert mode" })
 
-map("i", "<C-S-Down>", "<Cmd>t.<CR>", { desc = "Duplicate line down in Insert mode" })
-map("i", "<C-S-Up>", "<Cmd>t-1<CR>", { desc = "Duplicate line up in Insert mode" })
+map("n", "<A-Down>", "<cmd>m .+1<CR>==", { desc = "Move line down normal mode " })
+map("n", "<A-Up>", "<cmd>m .-2<CR>==", { desc = "Move line up normal mode" })
+map("x", "<A-Down>", ":m '>+1<CR>gv=gv", { desc = "Move selection down visual mode" })
+map("x", "<A-Up>", ":m '<-2<CR>gv=gv", { desc = "Move selection up visual mode " })
 
-map("i", "<C-S-c>", "<Cmd>let @+ = getline('.')<CR>", { desc = "Copy current line to clipboard in Insert mode" })
-map("i", "<C-S-x>", '<Esc>"+ddi', { desc = "Cut current line to clipboard and stay in Insert mode" })
-map("i", "<C-S-v>", "<C-r>+", { desc = "Paste from clipboard in Insert mode" })
 -- ============================================================================
--- Undo & Redo (Ctrl+Z / Ctrl+Y)
+-- Undo & Redo (Ctrl+Z / Ctrl+Y)   insert normal visual modes
 -- ============================================================================
 map("n", "<C-z>", "u", { desc = "Undo" })
 map("i", "<C-z>", "<C-o>u", { desc = "Undo" })
@@ -116,12 +115,15 @@ map("n", "<C-y>", "<C-r>", { desc = "Redo" })
 map("i", "<C-y>", "<C-o><C-r>", { desc = "Redo" })
 map("v", "<C-y>", "<Esc><C-r>", { desc = "Redo" })
 -- Copy full file path
-vim.keymap.set("n", "<leader>np", function()
+vim.keymap.set("n", "<leader>p", function()
 	local path = vim.fn.expand("%:p")
+	if path == "" then
+		vim.notify("Current buffer has no file path.", vim.log.levels.WARN)
+		return
+	end
 	vim.fn.setreg("+", path)
-	vim.notify("Copied: " .. path)
+	vim.notify("Copied: " .. path, vim.log.levels.INFO)
 end, { desc = "Copy full file path" })
-
 -- ============================================================================
 -- Open Hovered Neo-tree File (or Current Buffer File) in New Ghostty Window
 -- ============================================================================
@@ -136,10 +138,7 @@ local function get_target_file_for_ghostty()
 				if node.type == "file" then
 					return node:get_id(), 1
 				elseif node.type == "directory" then
-					vim.notify(
-"Select File not Folder ",
-						vim.log.levels.WARN
-					)
+					vim.notify("Select File not Folder ", vim.log.levels.WARN)
 					return nil, nil
 				end
 			end
@@ -154,8 +153,8 @@ end
 local function ghostty_open_selected_or_current()
 	local file, line = get_target_file_for_ghostty()
 	if not file or file == "" then
-	vim.notify(" error in open file ", vim.log.levels.WARN)
-	return
+		vim.notify(" error in open file ", vim.log.levels.WARN)
+		return
 	end
 
 	local dir = vim.fn.fnamemodify(file, ":h")
@@ -178,7 +177,7 @@ local function toggle_autosave()
 	vim.api.nvim_clear_autocmds({ group = autosave_group })
 
 	if autosave_enabled then
-		vim.api.nvim_create_autocmd({ "InsertLeave", "TextChanged" }, {
+		vim.api.nvim_create_autocmd({ "InsertLeave" }, {
 			group = autosave_group,
 			callback = function(ev)
 				local buf = ev.buf
@@ -206,7 +205,6 @@ vim.api.nvim_create_autocmd("LspAttach", {
 		local opts = { buffer = ev.buf }
 		map("n", "gd", vim.lsp.buf.definition, vim.tbl_extend("force", opts, { desc = "Go to definition" }))
 		map("n", "K", vim.lsp.buf.hover, vim.tbl_extend("force", opts, { desc = "Hover documentation" }))
-		map("n", "<leader>rn", vim.lsp.buf.rename, vim.tbl_extend("force", opts, { desc = "Rename symbol" }))
 		map("n", "<leader>ca", vim.lsp.buf.code_action, vim.tbl_extend("force", opts, { desc = "Code action" }))
 		map("n", "[d", vim.diagnostic.goto_prev, vim.tbl_extend("force", opts, { desc = "Previous diagnostic" }))
 		map("n", "]d", vim.diagnostic.goto_next, vim.tbl_extend("force", opts, { desc = "Next diagnostic" }))
