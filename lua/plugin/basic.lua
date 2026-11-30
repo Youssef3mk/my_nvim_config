@@ -1,3 +1,36 @@
+local roslyn_lsp_config = {
+	cmd = {
+		vim.fn.expand("~/.dotnet/tools/roslyn-language-server"),
+		"--stdio",
+	},
+	settings = {
+		["csharp|background_analysis"] = {
+			dotnet_analyzer_diagnostics_scope = "openFiles",
+			dotnet_compiler_diagnostics_scope = "openFiles",
+		},
+		["csharp|completion"] = {
+			dotnet_show_completion_items_from_unimported_namespaces = true,
+			dotnet_show_name_completion_suggestions = true,
+		},
+		["csharp|formatting"] = {
+			dotnet_organize_imports_on_format = true,
+		},
+		["csharp|inlay_hints"] = {
+			csharp_enable_inlay_hints_for_implicit_object_creation = true,
+			csharp_enable_inlay_hints_for_implicit_variable_types = true,
+			csharp_enable_inlay_hints_for_lambda_parameter_types = true,
+			csharp_enable_inlay_hints_for_types = true,
+			dotnet_enable_inlay_hints_for_parameters = true,
+			dotnet_suppress_inlay_hints_for_parameters_that_differ_only_by_suffix = true,
+			dotnet_suppress_inlay_hints_for_parameters_that_match_argument_name = true,
+		},
+		["csharp|code_lens"] = {
+			dotnet_enable_references_code_lens = true,
+			dotnet_enable_tests_code_lens = true,
+		},
+	},
+}
+
 return {
 	{
 		"navarasu/onedark.nvim",
@@ -77,6 +110,10 @@ return {
 	{
 		"seblyng/roslyn.nvim",
 		ft = { "cs" },
+		init = function()
+			vim.env.ROSLYN_LANGUAGE_SERVER_DAEMON_KEEPALIVE = "0"
+			vim.lsp.config("roslyn", roslyn_lsp_config)
+		end,
 		---@module 'roslyn.config'
 		---@type RoslynNvimConfig
 		opts = {
@@ -87,38 +124,23 @@ return {
 		config = function(_, opts)
 			require("roslyn").setup(opts)
 
-			vim.lsp.config("roslyn", {
-				cmd = {
-					vim.fn.expand("~/.dotnet/tools/roslyn-language-server"),
-					"--stdio",
-					"--daemon-mode",
-				},
-				settings = {
-					["csharp|background_analysis"] = {
-						dotnet_analyzer_diagnostics_scope = "openFiles",
-						dotnet_compiler_diagnostics_scope = "openFiles",
-					},
-					["csharp|completion"] = {
-						dotnet_show_completion_items_from_unimported_namespaces = true,
-						dotnet_show_name_completion_suggestions = true,
-					},
-					["csharp|formatting"] = {
-						dotnet_organize_imports_on_format = true,
-					},
-					["csharp|inlay_hints"] = {
-						csharp_enable_inlay_hints_for_implicit_object_creation = true,
-						csharp_enable_inlay_hints_for_implicit_variable_types = true,
-						csharp_enable_inlay_hints_for_lambda_parameter_types = true,
-						csharp_enable_inlay_hints_for_types = true,
-						dotnet_enable_inlay_hints_for_parameters = true,
-						dotnet_suppress_inlay_hints_for_parameters_that_differ_only_by_suffix = true,
-						dotnet_suppress_inlay_hints_for_parameters_that_match_argument_name = true,
-					},
-					["csharp|code_lens"] = {
-						dotnet_enable_references_code_lens = true,
-						dotnet_enable_tests_code_lens = true,
-					},
-				},
+			local roslyn_group = vim.api.nvim_create_augroup("RoslynLifecycle", { clear = true })
+			vim.api.nvim_create_autocmd("LspDetach", {
+				group = roslyn_group,
+				callback = function(ev)
+					local client_id = ev.data.client_id
+					local client = vim.lsp.get_client_by_id(client_id)
+					if not client or client.name ~= "roslyn" then
+						return
+					end
+
+					vim.schedule(function()
+						local attached_client = vim.lsp.get_client_by_id(client_id)
+						if attached_client and not next(attached_client.attached_buffers) then
+							attached_client:stop()
+						end
+					end)
+				end,
 			})
 		end,
 	},

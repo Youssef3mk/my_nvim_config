@@ -82,6 +82,8 @@ To update later:
 dotnet tool update --global roslyn-language-server
 ```
 
+The Neovim config stops the Roslyn client after its last attached C# buffer closes and sets the daemon keepalive to `0`, so the background daemon exits instead of remaining idle. Reopening a C# file starts the server again, which can take longer than reusing a persistent daemon.
+
 ---
 
 ## 3. Install `netcoredbg` Debugger & Lua Tooling
