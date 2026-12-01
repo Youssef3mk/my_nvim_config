@@ -22,7 +22,10 @@
 * `~/.config/ghostty/config.ghostty`: Terminal configuration file for Ghostty keybindings and appearance.
 
 ### 2. Core Keymaps Summary  (it always edit check filles   it alot and it can conflict if you not prepare it good   )
-
+if you notice any action is take along or stuck it is almostly  beacause you have same start of keybing ex 
+leader +e+t 
+leader +e   (here neovim will wait some time to check if you enter t or not )
+because that key bind should be carefully when you edit it 
 ---
 
 ## etc
