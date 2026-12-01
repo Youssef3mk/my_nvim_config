@@ -41,7 +41,11 @@ return {
 		lazy = true,
 		priority = 1000,
 	},
-	{ "williamboman/mason.nvim", opts = {} },
+	{
+		"williamboman/mason.nvim",
+		cmd = { "Mason", "MasonInstall", "MasonUninstall", "MasonUninstallAll", "MasonUpdate", "MasonLog" },
+		opts = {},
+	},
 	{
 		"stevearc/conform.nvim",
 		event = { "BufWritePre" },
@@ -52,7 +56,6 @@ return {
 				cpp = { "clang_format" },
 				c = { "clang_format" },
 				rust = { "rustfmt" },
-				cs = { "csharpier" },
 			},
 			format_on_save = {
 				timeout_ms = 1000,
@@ -62,6 +65,7 @@ return {
 	},
 	{
 		"neovim/nvim-lspconfig",
+		event = { "BufReadPre", "BufNewFile" },
 		config = function()
 			local clangd_config_dir = vim.fn.expand("~/.config/clangd")
 			local clangd_config_file = clangd_config_dir .. "/config.yaml"
@@ -386,30 +390,83 @@ return {
 	{
 		"nvim-neo-tree/neo-tree.nvim",
 		branch = "v3.x",
+		cmd = "Neotree",
+		ft = "netrw",
 		dependencies = {
 			"nvim-lua/plenary.nvim",
-			"nvim-tree/nvim-web-devicons",
 			"MunifTanjim/nui.nvim",
+			"nvim-tree/nvim-web-devicons",
 		},
 		keys = {
-			{ "<leader>e", "<cmd>Neotree toggle<CR>", desc = "Toggle file explorer" },
-			{ "<leader>o", "<cmd>Neotree focus<CR>", desc = "Focus file explorer" },
+			{
+				"<leader>e",
+				function()
+					local buf_path = vim.api.nvim_buf_get_name(0)
+					local dir = (buf_path ~= "" and vim.fn.filereadable(buf_path) == 1)
+							and vim.fn.fnamemodify(buf_path, ":p:h")
+						or vim.uv.cwd()
+					require("neo-tree.command").execute({ toggle = true, dir = dir })
+				end,
+				desc = "Toggle file explorer (current file directory)",
+			},
+			{
+				"<leader>o",
+				function()
+					local buf_path = vim.api.nvim_buf_get_name(0)
+					local dir = (buf_path ~= "" and vim.fn.filereadable(buf_path) == 1)
+							and vim.fn.fnamemodify(buf_path, ":p:h")
+						or vim.uv.cwd()
+					require("neo-tree.command").execute({ action = "focus", dir = dir })
+				end,
+				desc = "Focus file explorer (current file directory)",
+			},
 		},
 		opts = {
+			close_if_last_window = true,
+			popup_border_style = "rounded",
+			enable_git_status = false,
+			enable_diagnostics = false,
 			filesystem = {
 				follow_current_file = {
 					enabled = true,
 				},
+				window = {
+					mappings = {
+						["d"] = function(state)
+							if not state.tree or not state.tree:get_node() then
+								vim.notify("Neo-tree is not ready to delete a file.", vim.log.levels.WARN)
+								return
+							end
+							require("neo-tree.sources.filesystem.commands").delete(state)
+						end,
+					},
+				},
 				hijack_netrw_behavior = "open_default",
+				use_libuv_file_watcher = false,
 			},
 			window = {
 				width = 30,
+				mapping_options = {
+					noremap = true,
+					nowait = true,
+				},
 			},
 		},
 	},
 	{
+		"Crysthamus/nvim-file-operations",
+		event = "VeryLazy",
+		dependencies = {
+			"nvim-neo-tree/neo-tree.nvim",
+		},
+		config = function()
+			require("nvim-file-operations").setup()
+		end,
+	},
+	{
 		"saghen/blink.cmp",
 		version = "*",
+		event = "InsertEnter",
 		opts = {
 			keymap = {
 				preset = "default",
@@ -426,10 +483,9 @@ return {
 	{
 		"nvim-treesitter/nvim-treesitter",
 		branch = "main",
-		lazy = false,
+		event = { "BufReadPost", "BufNewFile" },
 		build = ":TSUpdate",
 	},
-
 	{
 		"CRAG666/code_runner.nvim",
 		opts = {
@@ -440,10 +496,10 @@ return {
 			},
 		},
 		keys = {
-			{ "<C-r>", "<cmd>RunCode<CR>", silent = false, desc = "Run Code" },
+			{ "<A-r>", "<cmd>RunCode<CR>", silent = false, desc = "Run Code" },
 			{ "<leader>rft", "<cmd>RunFile tab<CR>", silent = false, desc = "Run File in Tab" },
 			{ "<A-p>", "<cmd>RunProject<CR>", silent = false, desc = "Run Project" },
-			{ "<C-k>", "<cmd>RunClose<CR>", silent = false, desc = "Close Runner" },
+			{ "<A-k>", "<cmd>RunClose<CR>", silent = false, desc = "Close Runner" },
 			{ "<leader>crf", "<cmd>CRFiletype<CR>", silent = false, desc = "Configure Filetypes" },
 			{ "<leader>crp", "<cmd>CRProjects<CR>", silent = false, desc = "Configure Projects" },
 		},
@@ -514,7 +570,7 @@ return {
 			{ "<leader>cR", "<cmd>CompetiTest run_no_compile<CR>", desc = "CompetiTest: Run without compile" },
 			{ "<leader>cs", "<cmd>CompetiTest show_ui<CR>", desc = "CompetiTest: Show results UI" },
 			{ "<leader>at", "<cmd>CompetiTest add_testcase<CR>", desc = "CompetiTest: Add testcase" },
-			{ "<leader>et", "<cmd>CompetiTest edit_testcase<CR>", desc = "CompetiTest: Edit testcase" },
+			{ "<C-e-t>", "<cmd>CompetiTest edit_testcase<CR>", desc = "CompetiTest: Edit testcase" },
 			{ "<leader>dt", "<cmd>CompetiTest delete_testcase<CR>", desc = "CompetiTest: Delete testcase" },
 			{ "<leader>rp", "<cmd>CompetiTest receive problem<CR>", desc = "CompetiTest: Receive problem" },
 			{ "<leader>rc", "<cmd>CompetiTest receive contest<CR>", desc = "CompetiTest: Receive contest" },
