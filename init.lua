@@ -201,11 +201,23 @@ vim.api.nvim_create_autocmd("LspAttach", {
 		map("n", "gd", vim.lsp.buf.definition, vim.tbl_extend("force", opts, { desc = "Go to definition" }))
 		map("n", "K", vim.lsp.buf.hover, vim.tbl_extend("force", opts, { desc = "Hover documentation" }))
 		map("n", "<leader>ca", vim.lsp.buf.code_action, vim.tbl_extend("force", opts, { desc = "Code action" }))
-		map("n", "[d", vim.diagnostic.goto_prev, vim.tbl_extend("force", opts, { desc = "Previous diagnostic" }))
-		map("n", "]d", vim.diagnostic.goto_next, vim.tbl_extend("force", opts, { desc = "Next diagnostic" }))
+		map("n", "[h", vim.diagnostic.goto_prev, vim.tbl_extend("force", opts, { desc = "Previous diagnostic" }))
+		map("n", "]h", vim.diagnostic.goto_next, vim.tbl_extend("force", opts, { desc = "Next diagnostic" }))
 	end,
 })
+-- Window Splits (Explicit Direction)
+map("n", "<leader>wl", "<cmd>leftabove vsplit<CR>", { desc = "Split window left" })
+map("n", "<leader>wr", "<cmd>rightbelow vsplit<CR>", { desc = "Split window right" })
+map("n", "<leader>wu", "<cmd>aboveleft split<CR>", { desc = "Split window above" })
+map("n", "<leader>wd", "<cmd>belowright split<CR>", { desc = "Split window below" })
+map("n", "<leader>we", "<C-w>=", { desc = "Equalize split sizes" })
+map("n", "<leader>wx", "<cmd>close<CR>", { desc = "Close current split" })
 
+-- Window Navigation (Clean Ctrl +hjkl)
+map("n", "<C-r>", "<C-w>h", { desc = "Focus left window" })
+map("n", "<C-d>", "<C-w>j", { desc = "Focus lower window" })
+map("n", "<C-u>", "<C-w>k", { desc = "Focus upper window" })
+map("n", "<C-l>", "<C-w>l", { desc = "Focus right window" })
 -- ============================================================================
 -- 4. Plugins Setup (lazy.nvim) and theme layer
 -- ============================================================================

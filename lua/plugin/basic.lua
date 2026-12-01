@@ -32,6 +32,153 @@ local roslyn_lsp_config = {
 }
 return {
 	{
+		"nvim-zh/colorful-winsep.nvim",
+		event = { "WinLeave" },
+		opts = {
+			hi = {
+				fg = "#EA87B5",
+			},
+		},
+	},
+	-- 1. Top Tab / Buffer Bar
+	{
+		"akinsho/bufferline.nvim",
+		version = "*",
+		dependencies = { "nvim-tree/nvim-web-devicons" },
+		event = "VeryLazy",
+		keys = {
+			{ "<S-h>", "<cmd>BufferLineCyclePrev<CR>", desc = "Previous buffer" },
+			{ "<S-l>", "<cmd>BufferLineCycleNext<CR>", desc = "Next buffer" },
+			{ "<leader>bd", "<cmd>bdelete<CR>", desc = "Delete current buffer" },
+			{ "<leader>bp", "<cmd>BufferLineTogglePin<CR>", desc = "Toggle pin buffer" },
+		},
+		opts = {
+			options = {
+				mode = "tabs",
+				diagnostics = "nvim_lsp",
+				always_show_bufferline = true,
+				offsets = {
+					{
+						filetype = "neo-tree",
+						text = "File Explorer",
+						highlight = "Directory",
+						separator = true,
+					},
+				},
+			},
+		},
+	},
+
+	-- 2. Bottom Statusline
+	{
+		"nvim-lualine/lualine.nvim",
+		dependencies = { "nvim-tree/nvim-web-devicons" },
+		event = "VeryLazy",
+		opts = {
+			options = {
+				theme = "auto",
+				globalstatus = true,
+				section_separators = { left = "", right = "" },
+				component_separators = { left = "", right = "" },
+			},
+			sections = {
+				lualine_c = {
+					"filename",
+					{
+						function()
+							local m = vim.fn.mode()
+							if m ~= "v" and m ~= "V" and m ~= "\22" then
+								return ""
+							end
+
+							local p1 = vim.fn.getpos("v")
+							local p2 = vim.fn.getpos(".")
+							local l1, c1 = p1[2], p1[3]
+							local l2, c2 = p2[2], p2[3]
+
+							if l1 > l2 or (l1 == l2 and c1 > c2) then
+								l1, l2 = l2, l1
+								c1, c2 = c2, c1
+							end
+
+							if m == "V" then
+								local lines = vim.api.nvim_buf_get_lines(0, l1 - 1, l2, false)
+								local total = 0
+								for i, line in ipairs(lines) do
+									total = total + vim.fn.strchars(line)
+									if i < #lines then
+										total = total + 1
+									end
+								end
+								return string.format("[%d chars | %d lines]", total, #lines)
+							elseif m == "\22" then
+								local min_c = math.min(c1, c2)
+								local max_c = math.max(c1, c2)
+								local rows = math.abs(l2 - l1) + 1
+								local cols = max_c - min_c + 1
+								return string.format("[%d chars (%dx%d)]", rows * cols, rows, cols)
+							else
+								local lines = vim.api.nvim_buf_get_text(0, l1 - 1, c1 - 1, l2 - 1, c2, {})
+								local total = 0
+								for i, line in ipairs(lines) do
+									total = total + vim.fn.strchars(line)
+									if i < #lines then
+										total = total + 1
+									end
+								end
+								local nlines = math.abs(l2 - l1) + 1
+								return string.format("[%d chars | %d lines]", total, nlines)
+							end
+						end,
+						color = { fg = "#EA87B5", gui = "bold" },
+					},
+				},
+			},
+		},
+	},
+
+	-- 3. Floating Command Line & Notifications UI
+	{
+		"folke/noice.nvim",
+		event = "VeryLazy",
+		dependencies = {
+			"MunifTanjim/nui.nvim",
+			"rcarriga/nvim-notify",
+		},
+		opts = {
+			lsp = {
+				override = {
+					["vim.lsp.util.convert_input_to_markdown_lines"] = true,
+					["vim.lsp.util.stylize_markdown"] = true,
+				},
+			},
+			presets = {
+				bottom_search = false,
+				command_palette = true,
+				long_message_to_split = true,
+				lsp_doc_border = true,
+			},
+		},
+	},
+
+	-- 4. Indentation & Scope Guides
+	{
+		"lukas-reineke/indent-blankline.nvim",
+		main = "ibl",
+		event = { "BufReadPost", "BufNewFile" },
+		opts = {
+			indent = { char = "│" },
+			scope = { enabled = true },
+		},
+	},
+
+	-- 5. Keybinding Popup Helper
+	{
+		"folke/which-key.nvim",
+		event = "VeryLazy",
+		opts = {},
+	},
+	{
 		"navarasu/onedark.nvim",
 		lazy = true,
 		priority = 1000,
@@ -387,80 +534,58 @@ return {
 			},
 		},
 	},
+
 	{
 		"nvim-neo-tree/neo-tree.nvim",
 		branch = "v3.x",
-		cmd = "Neotree",
-		ft = "netrw",
 		dependencies = {
 			"nvim-lua/plenary.nvim",
 			"MunifTanjim/nui.nvim",
 			"nvim-tree/nvim-web-devicons",
 		},
 		keys = {
-			{
-				"<leader>e",
-				function()
-					local buf_path = vim.api.nvim_buf_get_name(0)
-					local dir = (buf_path ~= "" and vim.fn.filereadable(buf_path) == 1)
-							and vim.fn.fnamemodify(buf_path, ":p:h")
-						or vim.uv.cwd()
-					require("neo-tree.command").execute({ toggle = true, dir = dir })
-				end,
-				desc = "Toggle file explorer (current file directory)",
-			},
-			{
-				"<leader>o",
-				function()
-					local buf_path = vim.api.nvim_buf_get_name(0)
-					local dir = (buf_path ~= "" and vim.fn.filereadable(buf_path) == 1)
-							and vim.fn.fnamemodify(buf_path, ":p:h")
-						or vim.uv.cwd()
-					require("neo-tree.command").execute({ action = "focus", dir = dir })
-				end,
-				desc = "Focus file explorer (current file directory)",
-			},
+			{ "<leader>e", "<cmd>Neotree toggle<CR>", desc = "Toggle file explorer" },
+			{ "<leader>o", "<cmd>Neotree focus<CR>", desc = "Focus file explorer" },
 		},
 		opts = {
-			close_if_last_window = true,
-			popup_border_style = "rounded",
-			enable_git_status = false,
-			enable_diagnostics = false,
 			filesystem = {
 				follow_current_file = {
 					enabled = true,
 				},
-				window = {
-					mappings = {
-						["d"] = function(state)
-							if not state.tree or not state.tree:get_node() then
-								vim.notify("Neo-tree is not ready to delete a file.", vim.log.levels.WARN)
-								return
-							end
-							require("neo-tree.sources.filesystem.commands").delete(state)
-						end,
-					},
-				},
 				hijack_netrw_behavior = "open_default",
-				use_libuv_file_watcher = false,
 			},
 			window = {
 				width = 30,
-				mapping_options = {
-					noremap = true,
-					nowait = true,
-				},
 			},
 		},
 	},
 	{
 		"Crysthamus/nvim-file-operations",
-		event = "VeryLazy",
+		-- branch = "compat" -- if you are on Neovim <= 0.10
 		dependencies = {
-			"nvim-neo-tree/neo-tree.nvim",
+			"nvim-neo-tree/neo-tree.nvim", -- makes sure that this loads after Neo-tree.
 		},
 		config = function()
 			require("nvim-file-operations").setup()
+		end,
+	},
+	{
+		"s1n7ax/nvim-window-picker",
+		version = "2.*",
+		config = function()
+			require("window-picker").setup({
+				filter_rules = {
+					include_current_win = false,
+					autoselect_one = true,
+					-- filter using buffer options
+					bo = {
+						-- if the file type is one of following, the window will be ignored
+						filetype = { "neo-tree", "neo-tree-popup", "notify" },
+						-- if the buffer type is one of following, the window will be ignored
+						buftype = { "terminal", "quickfix" },
+					},
+				},
+			})
 		end,
 	},
 	{
