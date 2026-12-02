@@ -189,6 +189,3 @@ map("n", "<C-l>", "<C-w>l", { desc = "Focus left  window" })
 -- 4. Plugins Setup (lazy.nvim) and theme layer
 -- ============================================================================
 require("lazy").setup(require("plugin.basic"))
-require("theme_switcher").setup({
-	initial_index = 1,
-})

@@ -49,6 +49,24 @@ vim.api.nvim_create_autocmd("User", {
 })
 return {
 	{
+		"Rimkomatic/switchscheme.nvim",
+		event = "VeryLazy",
+		dependencies = { "nvim-telescope/telescope.nvim" },
+		cmd = { "SwitchColorscheme" },
+		keys = {
+			{
+				"<leader>tt",
+				"<cmd>SwitchColorscheme<CR>",
+				desc = "Switch colorscheme",
+			},
+		},
+		opts = {
+			preview = true,
+			layout = { width = 0.4, height = 0.4 },
+			persist = true,
+		},
+	},
+	{
 		"okuuva/auto-save.nvim",
 		version = "*", -- see https://devhints.io/semver, alternatively use '*' to use the latest tagged release
 		cmd = "ASToggle", -- optional for lazy loading on command
@@ -229,12 +247,10 @@ return {
 	},
 	{
 		"navarasu/onedark.nvim",
-		lazy = true,
 		priority = 1000,
 	},
 	{
 		"scottmckendry/cyberdream.nvim",
-		lazy = true,
 		priority = 1000,
 	},
 	{

@@ -5,7 +5,7 @@
 * **LSP:** Lua, Rust, C, C++, C#
 * **Debug:** C, C++, Rust, C#
 * **Formatter:** Lua, Rust, C, C++, C#
-* **Themes Layer:** `~/.config/nvim/lua/theme_switcher.lua` — install external themes in `lua/plugin/basic.lua` and configure them in `lua/theme_switcher.lua`
+* **Themes switcher :** `Rimkomatic/switchscheme.nvim` note :  dont make theme lazy loading dont make `(lazy =true )` this plugin auto detect themes in themes plugin `loaded` 
 * **Search:** Telescope (`ripgrep`, `fd-find`)
 
 --- 
@@ -15,8 +15,7 @@
 ### 1. Directory & File Structure
 
 * `init.lua`: Leader keys (`<Space>`), general editor options, Normal/Visual/Insert keymaps, undo/redo (`<C-z>` / `<C-y>`), auto-save toggle (`<leader>as`), `LspAttach` keymaps, and bootstrap/setup for `lazy.nvim` and `theme_switcher`.
-* `lua/plugin/basic.lua`: Plugin declarations and configurations managed by `lazy.nvim` (`onedark.nvim`, `cyberdream.nvim`, `mason.nvim`, `conform.nvim`, `nvim-lspconfig`, `roslyn.nvim`, `nvim-dap` + `nvim-dap-ui` + `nvim-nio`, `telescope.nvim`, `neo-tree.nvim`, `blink.cmp`, `nvim-treesitter`, `code_runner.nvim`, `competitest.nvim`).
-* `lua/theme_switcher.lua`: Custom module providing `:ThemeNext`, `:ThemeSelect`, `<leader>tt`, and `<leader>tT` to cycle or select between configured colorscheme modes.
+* `lua/plugin/basic.lua`: Plugin declarations and configurations managed by `lazy.nvim` (`onedark.nvim`, `cyberdream.nvim`, `mason.nvim`, `conform.nvim`, `nvim-lspconfig`, `roslyn.nvim`, `nvim-dap` + `nvim-dap-ui` + `nvim-nio`, `telescope.nvim`, `neo-tree.nvim`, `blink.cmp`, `nvim-treesitter`, `code_runner.nvim`, `competitest.nvim`). and more 
 * `~/.config/clangd/config.yaml`: Auto-generated on first `nvim-lspconfig` setup if missing, adding `-std=c++23`, `-Wall`, and `-Wextra` for `clangd`.
 * `~/.config/nvim/templates/cp.cpp`: Template path referenced by `competitest.nvim` for C++ problems.
 * `~/.config/ghostty/config.ghostty`: Terminal configuration file for Ghostty keybindings and appearance.
