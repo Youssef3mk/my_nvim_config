@@ -161,50 +161,7 @@ end
 map("n", "<leader>og", ghostty_open_selected_or_current, {
 	desc = "Open selected Neo-tree file or current file in new Ghostty window",
 })
--- ============================================================================
--- Auto Save Toggle (<leader>as)
--- ============================================================================
-local autosave_enabled = false
-local autosave_group = vim.api.nvim_create_augroup("CustomAutoSave", { clear = true })
 
-local function toggle_autosave()
-	autosave_enabled = not autosave_enabled
-	vim.api.nvim_clear_autocmds({ group = autosave_group })
-
-	if autosave_enabled then
-		vim.api.nvim_create_autocmd({ "InsertLeave" }, {
-			group = autosave_group,
-			callback = function(ev)
-				local buf = ev.buf
-				if
-					vim.bo[buf].modified
-					and vim.bo[buf].modifiable
-					and vim.fn.bufname(buf) ~= ""
-					and vim.bo[buf].buftype == ""
-				then
-					vim.api.nvim_buf_call(buf, function()
-						vim.cmd("silent! write")
-					end)
-				end
-			end,
-		})
-		vim.notify("Auto Save: ON", vim.log.levels.INFO)
-	else
-		vim.notify("Auto Save: OFF", vim.log.levels.INFO)
-	end
-end
-
-map("n", "<leader>as", toggle_autosave, { desc = "Toggle Auto Save" })
-vim.api.nvim_create_autocmd("LspAttach", {
-	callback = function(ev)
-		local opts = { buffer = ev.buf }
-		map("n", "gd", vim.lsp.buf.definition, vim.tbl_extend("force", opts, { desc = "Go to definition" }))
-		map("n", "K", vim.lsp.buf.hover, vim.tbl_extend("force", opts, { desc = "Hover documentation" }))
-		map("n", "<leader>ca", vim.lsp.buf.code_action, vim.tbl_extend("force", opts, { desc = "Code action" }))
-		map("n", "[h", vim.diagnostic.goto_prev, vim.tbl_extend("force", opts, { desc = "Previous diagnostic" }))
-		map("n", "]h", vim.diagnostic.goto_next, vim.tbl_extend("force", opts, { desc = "Next diagnostic" }))
-	end,
-})
 -- Window Splits (Explicit Direction)
 map("n", "<leader>wl", "<cmd>leftabove vsplit<CR>", { desc = "Split window left" })
 map("n", "<leader>wr", "<cmd>rightbelow vsplit<CR>", { desc = "Split window right" })
