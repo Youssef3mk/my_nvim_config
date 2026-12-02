@@ -181,10 +181,10 @@ vim.api.nvim_create_autocmd("LspAttach", {
 	end,
 })
 -- Window Navigation (Clean Ctrl +hjkl)
-map("n", "<C-r>", "<C-w>h", { desc = "Focus left window" })
+map("n", "<C-r>", "<C-w>h", { desc = "Focus right  window" })
 map("n", "<C-d>", "<C-w>j", { desc = "Focus lower window" })
 map("n", "<C-u>", "<C-w>k", { desc = "Focus upper window" })
-map("n", "<C-l>", "<C-w>l", { desc = "Focus right window" })
+map("n", "<C-l>", "<C-w>l", { desc = "Focus left  window" })
 -- ============================================================================
 -- 4. Plugins Setup (lazy.nvim) and theme layer
 -- ============================================================================

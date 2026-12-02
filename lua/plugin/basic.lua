@@ -30,6 +30,23 @@ local roslyn_lsp_config = {
 		},
 	},
 }
+local group = vim.api.nvim_create_augroup("autosave", {})
+
+vim.api.nvim_create_autocmd("User", {
+	pattern = "AutoSaveEnable",
+	group = group,
+	callback = function(opts)
+		vim.notify("AutoSave enabled", vim.log.levels.INFO)
+	end,
+})
+
+vim.api.nvim_create_autocmd("User", {
+	pattern = "AutoSaveDisable",
+	group = group,
+	callback = function(opts)
+		vim.notify("AutoSave disabled", vim.log.levels.INFO)
+	end,
+})
 return {
 	{
 		"okuuva/auto-save.nvim",
@@ -62,25 +79,6 @@ return {
 			-- log debug messages to 'auto-save.log' file in neovim cache directory, set to `true` to enable
 			debug = false,
 		},
-		config = function(_, opts)
-			require("auto-save").setup(opts)
-
-			local group = vim.api.nvim_create_augroup("AutoSaveNotify", { clear = true })
-			vim.api.nvim_create_autocmd("User", {
-				group = group,
-				pattern = "AutoSaveEnable",
-				callback = function()
-					vim.notify("AutoSave: Enabled", vim.log.levels.INFO)
-				end,
-			})
-			vim.api.nvim_create_autocmd("User", {
-				group = group,
-				pattern = "AutoSaveDisable",
-				callback = function()
-					vim.notify("AutoSave: Disabled", vim.log.levels.WARN)
-				end,
-			})
-		end,
 	},
 	{
 		"nvim-zh/colorful-winsep.nvim",
