@@ -169,7 +169,17 @@ map("n", "<leader>wu", "<cmd>aboveleft split<CR>", { desc = "Split window above"
 map("n", "<leader>wd", "<cmd>belowright split<CR>", { desc = "Split window below" })
 map("n", "<leader>we", "<C-w>=", { desc = "Equalize split sizes" })
 map("n", "<leader>wx", "<cmd>close<CR>", { desc = "Close current split" })
-
+-----------code actions
+vim.api.nvim_create_autocmd("LspAttach", {
+	callback = function(ev)
+		local opts = { buffer = ev.buf }
+		map("n", "gd", vim.lsp.buf.definition, vim.tbl_extend("force", opts, { desc = "Go to definition" }))
+		map("n", "K", vim.lsp.buf.hover, vim.tbl_extend("force", opts, { desc = "Hover documentation" }))
+		map("n", "<leader>ca", vim.lsp.buf.code_action, vim.tbl_extend("force", opts, { desc = "Code action" }))
+		map("n", "[h", vim.diagnostic.goto_prev, vim.tbl_extend("force", opts, { desc = "Previous diagnostic" }))
+		map("n", "]h", vim.diagnostic.goto_next, vim.tbl_extend("force", opts, { desc = "Next diagnostic" }))
+	end,
+})
 -- Window Navigation (Clean Ctrl +hjkl)
 map("n", "<C-r>", "<C-w>h", { desc = "Focus left window" })
 map("n", "<C-d>", "<C-w>j", { desc = "Focus lower window" })
