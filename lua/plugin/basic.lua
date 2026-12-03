@@ -30,12 +30,12 @@ local roslyn_lsp_config = {
 		},
 	},
 }
-local group = vim.api.nvim_create_augroup("autosave", {})
+local group = vim.api.nvim_create_augroup("autosave", { clear = true })
 
 vim.api.nvim_create_autocmd("User", {
 	pattern = "AutoSaveEnable",
 	group = group,
-	callback = function(opts)
+	callback = function()
 		vim.notify("AutoSave enabled", vim.log.levels.INFO)
 	end,
 })
@@ -43,14 +43,30 @@ vim.api.nvim_create_autocmd("User", {
 vim.api.nvim_create_autocmd("User", {
 	pattern = "AutoSaveDisable",
 	group = group,
-	callback = function(opts)
+	callback = function()
 		vim.notify("AutoSave disabled", vim.log.levels.INFO)
 	end,
 })
 return {
+	-- Restore the persisted colorscheme before UI plugins initialize.
+	{
+		"folke/tokyonight.nvim",
+		lazy = false,
+		priority = 1000,
+		opts = {},
+	},
+	{
+		"navarasu/onedark.nvim",
+		priority = 1000,
+		lazy = false,
+	},
+	{
+		"scottmckendry/cyberdream.nvim",
+		priority = 1000,
+	},
 	{
 		"Rimkomatic/switchscheme.nvim",
-		event = "VeryLazy",
+		event = "VimEnter",
 		dependencies = { "nvim-telescope/telescope.nvim" },
 		cmd = { "SwitchColorscheme" },
 		keys = {
@@ -65,6 +81,38 @@ return {
 			layout = { width = 0.4, height = 0.4 },
 			persist = true,
 		},
+	},
+
+	-- Folding and LSP
+	{
+		"kevinhwang91/nvim-ufo",
+		dependencies = { "kevinhwang91/promise-async" },
+		event = "BufReadPost",
+		keys = {
+			{
+				"zR",
+				function()
+					require("ufo").openAllFolds()
+				end,
+				desc = "Open all folds",
+			},
+			{
+				"zM",
+				function()
+					require("ufo").closeAllFolds()
+				end,
+				desc = "Close all folds",
+			},
+		},
+		init = function()
+			local capabilities = vim.lsp.protocol.make_client_capabilities()
+			capabilities.textDocument.foldingRange = {
+				dynamicRegistration = false,
+				lineFoldingOnly = true,
+			}
+			vim.lsp.config("*", { capabilities = capabilities })
+		end,
+		opts = {},
 	},
 	{
 		"okuuva/auto-save.nvim",
@@ -107,7 +155,7 @@ return {
 			},
 		},
 	},
-	-- 1. Top Tab / Buffer Bar
+	-- Tabline and statusline
 	{
 		"akinsho/bufferline.nvim",
 		version = "*",
@@ -136,7 +184,6 @@ return {
 		},
 	},
 
-	-- 2. Bottom Statusline
 	{
 		"nvim-lualine/lualine.nvim",
 		dependencies = { "nvim-tree/nvim-web-devicons" },
@@ -204,7 +251,7 @@ return {
 		},
 	},
 
-	-- 3. Floating Command Line & Notifications UI
+	-- Notifications and UI
 	{
 		"folke/noice.nvim",
 		event = "VeryLazy",
@@ -228,7 +275,6 @@ return {
 		},
 	},
 
-	-- 4. Indentation & Scope Guides
 	{
 		"lukas-reineke/indent-blankline.nvim",
 		main = "ibl",
@@ -239,19 +285,10 @@ return {
 		},
 	},
 
-	-- 5. Keybinding Popup Helper
 	{
 		"folke/which-key.nvim",
 		event = "VeryLazy",
 		opts = {},
-	},
-	{
-		"navarasu/onedark.nvim",
-		priority = 1000,
-	},
-	{
-		"scottmckendry/cyberdream.nvim",
-		priority = 1000,
 	},
 	{
 		"williamboman/mason.nvim",
@@ -345,16 +382,6 @@ return {
 				callback = function()
 					for _, client in ipairs(vim.lsp.get_clients({ name = "roslyn" })) do
 						client:stop()
-					end
-
-					if vim.fn.has("unix") == 1 then
-						vim.fn.system({
-							"pkill",
-							"-u",
-							tostring(vim.fn.getuid()),
-							"-f",
-							"roslyn-language-server|Microsoft.CodeAnalysis.LanguageServer",
-						})
 					end
 				end,
 			})
@@ -760,7 +787,7 @@ return {
 			{ "<leader>cR", "<cmd>CompetiTest run_no_compile<CR>", desc = "CompetiTest: Run without compile" },
 			{ "<leader>cs", "<cmd>CompetiTest show_ui<CR>", desc = "CompetiTest: Show results UI" },
 			{ "<leader>at", "<cmd>CompetiTest add_testcase<CR>", desc = "CompetiTest: Add testcase" },
-			{ "<C-e-t>", "<cmd>CompetiTest edit_testcase<CR>", desc = "CompetiTest: Edit testcase" },
+			{ "<leader>ut", "<cmd>CompetiTest edit_testcase<CR>", desc = "CompetiTest: Edit testcase" },
 			{ "<leader>dt", "<cmd>CompetiTest delete_testcase<CR>", desc = "CompetiTest: Delete testcase" },
 			{ "<leader>rp", "<cmd>CompetiTest receive problem<CR>", desc = "CompetiTest: Receive problem" },
 			{ "<leader>rc", "<cmd>CompetiTest receive contest<CR>", desc = "CompetiTest: Receive contest" },

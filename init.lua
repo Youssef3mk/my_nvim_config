@@ -51,8 +51,17 @@ opt.clipboard = "unnamedplus"
 vim.env.TERMINAL = "ghostty"
 vim.g.terminal_emulator = "ghostty"
 vim.api.nvim_set_var("terminal_emulator", "ghostty")
-
--- ============================================================================
+opt.foldcolumn = "1"
+opt.foldlevel = 99
+opt.foldlevelstart = 99
+opt.foldenable = true
+opt.fillchars = vim.tbl_extend("force", opt.fillchars:get(), {
+	fold = " ",
+	foldopen = "",
+	foldclose = "",
+	foldsep = "│",
+})
+--  ============================================================================
 -- 3. General Keymaps (Normal & Visual Modes)
 -- ============================================================================
 local map = vim.keymap.set
