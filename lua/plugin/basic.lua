@@ -48,41 +48,39 @@ vim.api.nvim_create_autocmd("User", {
 	end,
 })
 return {
-	-- Restore the persisted colorscheme before UI plugins initialize.
-	{
-		"folke/tokyonight.nvim",
-		lazy = false,
-		priority = 1000,
-		opts = {},
-	},
-	{
-		"navarasu/onedark.nvim",
-		priority = 1000,
-		lazy = false,
-	},
-	{
-		"scottmckendry/cyberdream.nvim",
-		priority = 1000,
-	},
 	{
 		"Rimkomatic/switchscheme.nvim",
-		event = "VimEnter",
-		dependencies = { "nvim-telescope/telescope.nvim" },
+		lazy = false,
 		cmd = { "SwitchColorscheme" },
+		dependencies = { "nvim-telescope/telescope.nvim" },
 		keys = {
 			{
 				"<leader>tt",
 				"<cmd>SwitchColorscheme<CR>",
-				desc = "Switch colorscheme",
+				desc = "ListColorschemes",
 			},
 		},
-		opts = {
-			preview = true,
-			layout = { width = 0.4, height = 0.4 },
-			persist = true,
-		},
+		config = function()
+			require("switchscheme").setup({
+				preview = true, -- Enable live preview
+				layout = { width = 0.4, height = 0.4 }, -- Floating window size
+				persist = true,
+			})
+		end,
 	},
-
+	-- Restore the persisted colorscheme before UI plugins initialize.
+	-- Using Lazy
+	{
+		"navarasu/onedark.nvim",
+		priority = 1000, -- make sure to load this before all the other start plugins
+		lazy = false,
+		config = function()
+			require("onedark").setup({
+				style = "darker",
+			})
+			require("onedark").load()
+		end,
+	},
 	-- Folding and LSP
 	{
 		"kevinhwang91/nvim-ufo",
@@ -183,14 +181,32 @@ return {
 			},
 		},
 	},
-
+	{
+		"mawkler/modicator.nvim",
+		dependencies = "navarasu/onedark.nvim", -- Add your colorscheme plugin here
+		event = "VimEnter",
+		init = function()
+			-- These are required for Modicator to work
+			vim.o.cursorline = true
+			vim.o.number = true
+			vim.o.termguicolors = true
+		end,
+		lazy = false,
+		opts = {
+			-- Warn if any required option above is missing. May emit false positives
+			-- if some other plugin modifies them, which in that case you can just
+			-- ignore. Feel free to remove this line after you've gotten Modicator to
+			-- work properly.
+			show_warnings = true,
+		},
+	},
 	{
 		"nvim-lualine/lualine.nvim",
 		dependencies = { "nvim-tree/nvim-web-devicons" },
 		event = "VeryLazy",
 		opts = {
 			options = {
-				theme = "auto",
+				theme = "onedark",
 				globalstatus = true,
 				section_separators = { left = "", right = "" },
 				component_separators = { left = "", right = "" },
@@ -688,7 +704,7 @@ return {
 			keymap = {
 				preset = "default",
 				["<C-y>"] = false,
-				["<CR>"] = { "accept", "fallback" },
+				["<leader>"] = { "accept", "fallback" },
 			},
 			completion = {
 				menu = { auto_show = true },

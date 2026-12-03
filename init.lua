@@ -172,10 +172,10 @@ map("n", "<leader>og", ghostty_open_selected_or_current, {
 })
 
 -- Window Splits (Explicit Direction)
-map("n", "<leader>wl", "<cmd>leftabove vsplit<CR>", { desc = "Split window left" })
-map("n", "<leader>wr", "<cmd>rightbelow vsplit<CR>", { desc = "Split window right" })
-map("n", "<leader>wu", "<cmd>aboveleft split<CR>", { desc = "Split window above" })
-map("n", "<leader>wd", "<cmd>belowright split<CR>", { desc = "Split window below" })
+map("n", "<leader><Left>", "<cmd>leftabove vsplit<CR>", { desc = "Split window left" })
+map("n", "<leader><Right>", "<cmd>rightbelow vsplit<CR>", { desc = "Split window right" })
+map("n", "<leader><Up>", "<cmd>aboveleft split<CR>", { desc = "Split window above" })
+map("n", "<leader><Down>", "<cmd>belowright split<CR>", { desc = "Split window below" })
 map("n", "<leader>we", "<C-w>=", { desc = "Equalize split sizes" })
 map("n", "<leader>wx", "<cmd>close<CR>", { desc = "Close current split" })
 -------------------------------
@@ -192,10 +192,10 @@ vim.api.nvim_create_autocmd("LspAttach", {
 	end,
 })
 -- Window Navigation (Clean Ctrl +hjkl) w w w
-map("n", "<C-r>", "<C-w>h", { desc = "Focus right  window" })
-map("n", "<C-d>", "<C-w>j", { desc = "Focus lower window" })
-map("n", "<C-u>", "<C-w>k", { desc = "Focus upper window" })
-map("n", "<C-l>", "<C-w>l", { desc = "Focus left  window" })
+map("n", "<A-Lift>", "<C-w>h", { desc = "Focus right  window" })
+map("n", "<A-Down>", "<C-w>j", { desc = "Focus lower window" })
+map("n", "<A-Up>", "<C-w>k", { desc = "Focus upper window" })
+map("n", "<A-Right>", "<C-w>l", { desc = "Focus left  window" })
 -- ============================================================================
 -- 4. Plugins Setup (lazy.nvim) and theme layer
 -- ============================================================================
