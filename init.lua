@@ -51,7 +51,7 @@ opt.clipboard = "unnamedplus"
 vim.env.TERMINAL = "ghostty"
 vim.g.terminal_emulator = "ghostty"
 vim.api.nvim_set_var("terminal_emulator", "ghostty")
-opt.foldcolumn = "1"
+opt.foldcolumn = "0"
 opt.foldlevel = 99
 opt.foldlevelstart = 99
 opt.foldenable = true
@@ -178,6 +178,8 @@ map("n", "<leader>wu", "<cmd>aboveleft split<CR>", { desc = "Split window above"
 map("n", "<leader>wd", "<cmd>belowright split<CR>", { desc = "Split window below" })
 map("n", "<leader>we", "<C-w>=", { desc = "Equalize split sizes" })
 map("n", "<leader>wx", "<cmd>close<CR>", { desc = "Close current split" })
+-------------------------------
+map("n", "<Tab>", "za", { desc = "Toggle fold under cursor" })
 -----------code actions
 vim.api.nvim_create_autocmd("LspAttach", {
 	callback = function(ev)
@@ -189,7 +191,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
 		map("n", "]h", vim.diagnostic.goto_next, vim.tbl_extend("force", opts, { desc = "Next diagnostic" }))
 	end,
 })
--- Window Navigation (Clean Ctrl +hjkl)
+-- Window Navigation (Clean Ctrl +hjkl) w w w
 map("n", "<C-r>", "<C-w>h", { desc = "Focus right  window" })
 map("n", "<C-d>", "<C-w>j", { desc = "Focus lower window" })
 map("n", "<C-u>", "<C-w>k", { desc = "Focus upper window" })
