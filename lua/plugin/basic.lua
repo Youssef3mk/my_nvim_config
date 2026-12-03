@@ -17,7 +17,7 @@ local roslyn_lsp_config = {
 		},
 		["csharp|inlay_hints"] = {
 			csharp_enable_inlay_hints_for_implicit_object_creation = true,
-			csharp_enable_inlay_hints_for_implicit_variable_types = true,
+			csharp_enable_inlay_hints_for_implicit_variable_yes = true,
 			csharp_enable_inlay_hints_for_lambda_parameter_types = true,
 			csharp_enable_inlay_hints_for_types = true,
 			dotnet_enable_inlay_hints_for_parameters = true,
@@ -48,6 +48,43 @@ vim.api.nvim_create_autocmd("User", {
 	end,
 })
 return {
+	{
+		"folke/trouble.nvim",
+		opts = {}, -- for default options, refer to the configuration section for custom setup.
+		cmd = "Trouble",
+		keys = {
+			{
+				"<leader>xx",
+				"<cmd>Trouble diagnostics toggle<cr>",
+				desc = "Diagnostics (Trouble)",
+			},
+			{
+				"<leader>xX",
+				"<cmd>Trouble diagnostics toggle filter.buf=0<cr>",
+				desc = "Buffer Diagnostics (Trouble)",
+			},
+			{
+				"<leader>cs",
+				"<cmd>Trouble symbols toggle focus=false<cr>",
+				desc = "Symbols (Trouble)",
+			},
+			{
+				"<leader>cl",
+				"<cmd>Trouble lsp toggle focus=false win.position=right<cr>",
+				desc = "LSP Definitions / references / ... (Trouble)",
+			},
+			{
+				"<leader>xL",
+				"<cmd>Trouble loclist toggle<cr>",
+				desc = "Location List (Trouble)",
+			},
+			{
+				"<leader>xQ",
+				"<cmd>Trouble qflist toggle<cr>",
+				desc = "Quickfix List (Trouble)",
+			},
+		},
+	},
 	{
 		"Rimkomatic/switchscheme.nvim",
 		lazy = false,
@@ -114,9 +151,9 @@ return {
 	},
 	{
 		"okuuva/auto-save.nvim",
-		version = "*", -- see https://devhints.io/semver, alternatively use '*' to use the latest tagged release
-		cmd = "ASToggle", -- optional for lazy loading on command
-		event = { "InsertLeave", "TextChanged" }, -- optional for lazy loading on trigger events
+		version = "*",
+		cmd = "ASToggle",
+		event = { "BufReadPost", "BufNewFile" },
 		keys = {
 			{
 				"<leader>as",
@@ -125,22 +162,17 @@ return {
 			},
 		},
 		opts = {
-			enabled = true, -- start auto-save when the plugin is loaded (i.e. when your package manager loads it)
-			trigger_events = { -- See :h events
-				immediate_save = { "BufLeave", "FocusLost", "QuitPre", "VimSuspend" }, -- vim events that trigger an immediate save
-				defer_save = { "InsertLeave", "TextChanged" }, -- vim events that trigger a deferred save (saves after `debounce_delay`)
-				cancel_deferred_save = { "InsertEnter" }, -- vim events that cancel a pending deferred save
+			enabled = true,
+			trigger_events = {
+				immediate_save = { "BufLeave", "FocusLost", "QuitPre", "VimSuspend" },
+				defer_save = { "InsertLeave", "TextChanged", "TextChangedI" },
+				cancel_deferred_save = { "InsertEnter" },
 			},
-			-- function that takes the buffer handle and determines whether to save the current buffer or not
-			-- return true: if buffer is ok to be saved
-			-- return false: if it's not ok to be saved
-			-- if set to `nil` then no specific condition is applied
 			condition = nil,
-			write_all_buffers = false, -- write all buffers when the current one meets `condition`
-			noautocmd = false, -- when false, do execute autocmds when saving
-			lockmarks = false, -- lock marks when saving, see `:h lockmarks` for more details
-			debounce_delay = 1000, -- delay after which a pending save is executed
-			-- log debug messages to 'auto-save.log' file in neovim cache directory, set to `true` to enable
+			write_all_buffers = false,
+			noautocmd = false,
+			lockmarks = false,
+			debounce_delay = 1000,
 			debug = false,
 		},
 	},
@@ -704,7 +736,7 @@ return {
 			keymap = {
 				preset = "default",
 				["<C-y>"] = false,
-				["<leader>"] = { "accept", "fallback" },
+				["<CR>"] = { "accept", "fallback" },
 			},
 			completion = {
 				menu = { auto_show = true },

@@ -61,6 +61,14 @@ opt.fillchars = vim.tbl_extend("force", opt.fillchars:get(), {
 	foldclose = "",
 	foldsep = "│",
 })
+vim.diagnostic.config({
+	update_in_insert = true,
+	severity_sort = true,
+	virtual_text = {
+		spacing = 2,
+		source = "if_many",
+	},
+})
 --  ============================================================================
 -- 3. General Keymaps (Normal & Visual Modes)
 -- ============================================================================
@@ -187,8 +195,6 @@ vim.api.nvim_create_autocmd("LspAttach", {
 		map("n", "gd", vim.lsp.buf.definition, vim.tbl_extend("force", opts, { desc = "Go to definition" }))
 		map("n", "K", vim.lsp.buf.hover, vim.tbl_extend("force", opts, { desc = "Hover documentation" }))
 		map("n", "<leader>ca", vim.lsp.buf.code_action, vim.tbl_extend("force", opts, { desc = "Code action" }))
-		map("n", "[h", vim.diagnostic.goto_prev, vim.tbl_extend("force", opts, { desc = "Previous diagnostic" }))
-		map("n", "]h", vim.diagnostic.goto_next, vim.tbl_extend("force", opts, { desc = "Next diagnostic" }))
 	end,
 })
 -- Window Navigation (Clean Ctrl +hjkl) w w w
