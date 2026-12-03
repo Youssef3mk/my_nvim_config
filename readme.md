@@ -78,7 +78,6 @@ To update later:
 dotnet tool update --global roslyn-language-server
 ```
 
-The Neovim config stops the Roslyn client  and Microsoft.CodeAnalysis.LanguageServer  process after neovim exit  (this fix ,other lsp not face this problem )
 ---
 
 ## 3. Install `netcoredbg` Debugger & Lua Tooling
