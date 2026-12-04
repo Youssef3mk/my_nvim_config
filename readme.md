@@ -1,12 +1,14 @@
 # Consolidated Neovim Dependencies Installation Commands for Fedora
 
-## Overview
+## Overview(may be it change  in keybind later  )
 
 * **LSP:** Lua, Rust, C, C++, C#
 * **Debug:** C, C++, Rust, C#
-* **Formatter:** Lua, Rust, C, C++, C#
+* **Formatter:** Lua, Rust, C, C++, C#  by key bind <leader> fm  (format while typing not good  )
 * **Themes switcher :** `Rimkomatic/switchscheme.nvim` note :  dont make theme lazy loading dont make `(lazy =true )` this plugin auto detect themes in themes plugin `loaded` 
 * **Search:** Telescope (`ripgrep`, `fd-find`)
+* auto save in insert and normal mode with delay (def 3000ms) 
+*  Real-time diagnostics while typing  with update_in_insert = true  and very fantastic diagnostics plugin in ui  `folke/trouble.nvim`
 
 --- 
 

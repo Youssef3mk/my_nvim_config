@@ -128,7 +128,6 @@ return {
 		"Rimkomatic/switchscheme.nvim",
 		lazy = false,
 		cmd = { "SwitchColorscheme" },
-		dependencies = { "nvim-telescope/telescope.nvim" },
 		keys = {
 			{
 				"<leader>tt",
@@ -386,16 +385,24 @@ return {
 		"stevearc/conform.nvim",
 		event = { "BufWritePre" },
 		cmd = { "ConformInfo" },
+		keys = {
+			{
+				"<leader>fm",
+				function()
+					require("conform").format({
+						lsp_format = "fallback",
+						timeout_ms = 1000,
+					})
+				end,
+				desc = "Format buffer",
+			},
+		},
 		opts = {
 			formatters_by_ft = {
 				lua = { "stylua" },
 				cpp = { "clang_format" },
 				c = { "clang_format" },
 				rust = { "rustfmt" },
-			},
-			format_on_save = {
-				timeout_ms = 1000,
-				lsp_format = "fallback",
 			},
 		},
 	},
@@ -419,7 +426,7 @@ return {
 			end
 
 			vim.lsp.config("clangd", {
-				cmd = { "clangd", "--background-index" },
+				cmd = { "clangd", "--background-index", "--background-index-priority=low" },
 			})
 			vim.lsp.enable("clangd")
 			vim.lsp.config("rust_analyzer", {})
@@ -740,6 +747,7 @@ return {
 	},
 	{
 		"Crysthamus/nvim-file-operations",
+		event = "VeryLazy",
 		-- branch = "compat" -- if you are on Neovim <= 0.10
 		dependencies = {
 			"nvim-neo-tree/neo-tree.nvim", -- makes sure that this loads after Neo-tree.
@@ -750,6 +758,7 @@ return {
 	},
 	{
 		"s1n7ax/nvim-window-picker",
+		event = "VeryLazy",
 		version = "2.*",
 		config = function()
 			require("window-picker").setup({
@@ -787,8 +796,51 @@ return {
 	{
 		"nvim-treesitter/nvim-treesitter",
 		branch = "main",
-		event = { "BufReadPost", "BufNewFile" },
+		lazy = false,
 		build = ":TSUpdate",
+		config = function()
+			local parsers_by_filetype = {
+				lua = "lua",
+				rust = "rust",
+				c = "c",
+				cpp = "cpp",
+				cs = "c_sharp",
+			}
+			local filetypes = vim.tbl_keys(parsers_by_filetype)
+			local function start_highlighting(buf)
+				local language = parsers_by_filetype[vim.bo[buf].filetype]
+				if language then
+					vim.treesitter.start(buf, language)
+				end
+			end
+
+			local install = require("nvim-treesitter").install(vim.tbl_values(parsers_by_filetype))
+			install:await(function(err, success)
+				if err then
+					vim.notify(
+						"Failed to install configured Tree-sitter parsers: " .. tostring(err),
+						vim.log.levels.ERROR
+					)
+					return
+				end
+				if not success then
+					vim.notify("Tree-sitter did not install all configured parsers.", vim.log.levels.ERROR)
+					return
+				end
+
+				vim.api.nvim_create_autocmd("FileType", {
+					pattern = filetypes,
+					callback = function(ev)
+						start_highlighting(ev.buf)
+					end,
+				})
+				for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+					if vim.api.nvim_buf_is_loaded(buf) then
+						start_highlighting(buf)
+					end
+				end
+			end)
+		end,
 	},
 	{
 		"CRAG666/code_runner.nvim",
