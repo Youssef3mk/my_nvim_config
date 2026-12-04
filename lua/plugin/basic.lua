@@ -49,8 +49,47 @@ vim.api.nvim_create_autocmd("User", {
 })
 return {
 	{
+		"jake-stewart/multicursor.nvim",
+		branch = "1.0",
+		event = { "BufReadPost", "BufNewFile" },
+		config = function()
+			local mc = require("multicursor-nvim")
+			mc.setup()
+
+			vim.keymap.set({ "n", "x" }, "<A-S-Down>", function()
+				mc.lineAddCursor(1)
+			end, { desc = "Add cursor below" })
+
+			vim.keymap.set({ "n", "x" }, "<A-S-Up>", function()
+				mc.lineAddCursor(-1)
+			end, { desc = "Add cursor above" })
+
+			-- إضافة مؤشر بنقرة ماوس مع Alt
+			vim.keymap.set("n", "<A-LeftMouse>", mc.handleMouse, { desc = "Add/toggle cursor with Alt+Click" })
+			vim.keymap.set("n", "<A-LeftDrag>", mc.handleMouseDrag)
+			vim.keymap.set("n", "<A-LeftRelease>", mc.handleMouseRelease)
+
+			vim.keymap.set({ "n", "x" }, "<C-n>", function()
+				mc.matchAddCursor(1)
+			end, { desc = "Add cursor at next match" })
+			mc.addKeymapLayer(function(layerSet)
+				layerSet({ "n", "x" }, "<Left>", mc.prevCursor)
+				layerSet({ "n", "x" }, "<Right>", mc.nextCursor)
+				layerSet({ "n", "x" }, "<leader>x", mc.deleteCursor)
+
+				layerSet("n", "<Esc>", function()
+					if not mc.cursorsEnabled() then
+						mc.enableCursors()
+					else
+						mc.clearCursors()
+					end
+				end)
+			end)
+		end,
+	},
+	{
 		"folke/trouble.nvim",
-		opts = {}, -- for default options, refer to the configuration section for custom setup.
+		opts = {}, -- for default options, refer to the configu ration section for custom setup.
 		cmd = "Trouble",
 		keys = {
 			{
@@ -172,7 +211,7 @@ return {
 			write_all_buffers = false,
 			noautocmd = false,
 			lockmarks = false,
-			debounce_delay = 1000,
+			debounce_delay = 3000,
 			debug = false,
 		},
 	},
