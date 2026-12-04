@@ -761,10 +761,10 @@ return {
 			},
 		},
 		keys = {
-			{ "<A-r>", "<cmd>RunCode<CR>", silent = false, desc = "Run Code" },
+			{ "<C-r>", "<cmd>RunCode<CR>", silent = false, desc = "Run Code" },
 			{ "<leader>rft", "<cmd>RunFile tab<CR>", silent = false, desc = "Run File in Tab" },
-			{ "<A-p>", "<cmd>RunProject<CR>", silent = false, desc = "Run Project" },
-			{ "<A-k>", "<cmd>RunClose<CR>", silent = false, desc = "Close Runner" },
+			{ "<C-p>", "<cmd>RunProject<CR>", silent = false, desc = "Run Project" },
+			{ "<C-k>", "<cmd>RunClose<CR>", silent = false, desc = "Close Runner" },
 			{ "<leader>crf", "<cmd>CRFiletype<CR>", silent = false, desc = "Configure Filetypes" },
 			{ "<leader>crp", "<cmd>CRProjects<CR>", silent = false, desc = "Configure Projects" },
 		},

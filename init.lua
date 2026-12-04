@@ -197,11 +197,11 @@ vim.api.nvim_create_autocmd("LspAttach", {
 		map("n", "<leader>ca", vim.lsp.buf.code_action, vim.tbl_extend("force", opts, { desc = "Code action" }))
 	end,
 })
--- Window Navigation (Clean Ctrl +hjkl) w w w
-map("n", "<A-Lift>", "<C-w>h", { desc = "Focus right  window" })
-map("n", "<A-Down>", "<C-w>j", { desc = "Focus lower window" })
-map("n", "<A-Up>", "<C-w>k", { desc = "Focus upper window" })
-map("n", "<A-Right>", "<C-w>l", { desc = "Focus left  window" })
+-- Window navigation
+map("n", "<A-h>", "<C-w>h", { desc = "Focus left window" })
+map("n", "<A-j>", "<C-w>j", { desc = "Focus lower window" })
+map("n", "<A-k>", "<C-w>k", { desc = "Focus upper window" })
+map("n", "<A-l>", "<C-w>l", { desc = "Focus right window" })
 -- ============================================================================
 -- 4. Plugins Setup (lazy.nvim) and theme layer
 -- ============================================================================
